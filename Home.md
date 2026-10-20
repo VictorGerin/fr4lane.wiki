@@ -22,6 +22,7 @@ Esta Wiki é o manual do pcbflow. A visão geral e a instalação rápida estão
 
 - [Como funciona](Como-funciona): as seis etapas do fluxo, a simulação em nível de componente, o placement e o roteador.
 - [Bibliotecas de células](Bibliotecas-de-células): formato das famílias, fan-out (variantes e buffers), verificações, as famílias CMOS, RTL e de relés, latches e como criar uma família nova.
+- [Simulação analógica das células](Simulação-analógica-das-células): cada célula da família RTL no ngspice, com o modelo do BC548, nos cantos de pior caso; atrasos, flip-flops e os netlists para reproduzir.
 - [Saídas e KiCad](Saídas-e-KiCad): os arquivos de cada rodada e como revisar a placa no KiCad.
 - [Módulos e macros](Módulos-e-macros): a hierarquia do Verilog na placa e o fluxo hierárquico com macros.
 - [Floorplan](Floorplan): fences, regions, guides, keepouts, conectores de E/S e densidade.

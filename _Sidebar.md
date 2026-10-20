@@ -8,6 +8,7 @@
 **Manual**
 - [Como funciona](Como-funciona)
 - [Bibliotecas de células](Bibliotecas-de-células)
+- [Simulação analógica das células](Simulação-analógica-das-células)
 - [Saídas e KiCad](Saídas-e-KiCad)
 - [Módulos e macros](Módulos-e-macros)
 - [Floorplan](Floorplan)
