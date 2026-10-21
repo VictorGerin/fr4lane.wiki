@@ -7,7 +7,7 @@ Verilog ──Yosys/ABC──▶ células (.lib) ──expansão (.sp)──▶ 
 ```
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/pcb_3d.jpg" alt="Placa do exemplo demo_top na família RTL, no visualizador 3D do KiCad" width="820">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/pcb_3d.jpg" alt="Placa do exemplo demo_top na família RTL, no visualizador 3D do KiCad" width="820">
 </p>
 
 Esta Wiki é o manual do fr4lane. A visão geral e a instalação rápida estão no [README](https://github.com/VictorGerin/fr4lane#readme).

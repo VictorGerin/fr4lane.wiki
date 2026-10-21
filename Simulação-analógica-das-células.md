@@ -275,15 +275,15 @@ O pior caso é sempre um bit alto da soma (`s[3]` ou `co`), quando o carry atrav
 
 ### RTL (os primeiros 32 vetores embaralhados)
 
-![add4 RTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/rtl/add4.png)
+![add4 RTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/rtl/add4.png)
 
 ### CMOS (os primeiros 32 vetores embaralhados)
 
-![add4 CMOS](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cmos/add4.png)
+![add4 CMOS](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/cmos/add4.png)
 
 ### Relés (os primeiros 8 vetores embaralhados)
 
-![add4 relés](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/relay/add4.png)
+![add4 relés](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/relay/add4.png)
 
 ## Circuito sequencial inteiro: máquina de estados (`tanque`)
 
@@ -303,82 +303,82 @@ Na simulação analógica com `--design tanque`, o `fr4lane-cellsim` sintetiza a
 
 ### Máquina de estados `tanque` — RTL
 
-![tanque RTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/rtl/tanque.png)
+![tanque RTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/rtl/tanque.png)
 
 ### Máquina de estados `tanque` — DTL (diodos 1N4148 + BC548)
 
-![tanque DTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/dtl/tanque.png)
+![tanque DTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/dtl/tanque.png)
 
 ### Máquina de estados `tanque` — CMOS
 
-![tanque CMOS](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cmos/tanque.png)
+![tanque CMOS](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/cmos/tanque.png)
 
 ### Máquina de estados `tanque` — CTL (núcleos de ferrite + BC548)
 
-![tanque CTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/ctl/tanque.png)
+![tanque CTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/ctl/tanque.png)
 
 ### Máquina de estados `tanque` — CDL (núcleos de ferrite + diodos 1N4148, sem transistores)
 
-![tanque CDL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cdl/tanque.png)
+![tanque CDL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/cdl/tanque.png)
 
 ### Máquina de estados `tanque` — Válvulas Termiônicas a Vácuo (`JAN-6418`)
 
-![tanque tube](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/tube/tanque.png)
+![tanque tube](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/tube/tanque.png)
 
 ### Máquina de estados `tanque` — Relés
 
-![tanque relés](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/relay/tanque.png)
+![tanque relés](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/relay/tanque.png)
 
 ### Placas geradas (`tanque` nas famílias RTL, DTL, CTL e CDL)
 
 O mesmo módulo [`tanque`](https://github.com/VictorGerin/fr4lane/tree/main/examples/tanque) passado ao `fr4lane --top tanque --lib rtl` gera uma placa de 131 × 103 mm em 4 camadas com 7 fileiras, 70 transistores BC548 e 107 resistores, 100 % roteada em 7 iterações e com 0 erros no DRC do KiCad:
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_3d.jpg" alt="Placa 3D da máquina de estados tanque na família RTL" width="780">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_3d.jpg" alt="Placa 3D da máquina de estados tanque na família RTL" width="780">
 </p>
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_top.jpg" alt="Vista superior da placa tanque_rtl" width="780">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_top.jpg" alt="Vista superior da placa tanque_rtl" width="780">
 </p>
 
 Na família **DTL** (`fr4lane --top tanque --lib dtl`), usando diodos `1N4148` + transistores `BC548`, o controlador usa **apenas 36 transistores BC548** (metade dos 70 da RTL, graças às portas `NAND3` de 1 transistor e aos `DFFR` de 6 transistores), 147 diodos `1N4148` e 109 resistores numa placa de 171 × 131 mm em 4 camadas com 9 fileiras, 100 % roteada em 9 iterações (1 s) e com 0 erros no DRC do KiCad:
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_dtl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família DTL" width="780">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_dtl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família DTL" width="780">
 </p>
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_dtl_top.jpg" alt="Vista superior da placa tanque_dtl" width="780">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_dtl_top.jpg" alt="Vista superior da placa tanque_dtl" width="780">
 </p>
 
 Na família **CTL** (`fr4lane --top tanque --lib ctl`), o controlador vira uma placa de 148 × 103 mm em 4 camadas com 7 fileiras, **47 núcleos toroidais de ferrite**, 38 transistores BC548 e 116 resistores, 100 % roteada em 9 iterações e com 0 erros no DRC do KiCad:
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_ctl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CTL" width="780">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_ctl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CTL" width="780">
 </p>
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_ctl_top.jpg" alt="Vista superior da placa tanque_ctl" width="780">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_ctl_top.jpg" alt="Vista superior da placa tanque_ctl" width="780">
 </p>
 
 E na família **CDL** (`fr4lane --top tanque --lib cdl`), **sem nenhum transistor**, o controlador vira uma placa de 141 × 101 mm em 4 camadas com 7 fileiras, **33 núcleos toroidais de ferrite**, 69 diodos `1N4148` e 99 resistores, 100 % roteada em 10 iterações e com 0 erros no DRC do KiCad:
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_cdl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CDL" width="780">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_cdl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CDL" width="780">
 </p>
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_cdl_top.jpg" alt="Vista superior da placa tanque_cdl" width="780">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_cdl_top.jpg" alt="Vista superior da placa tanque_cdl" width="780">
 </p>
 
 E na família de **válvulas termiônicas a vácuo** (`fr4lane --top tanque --lib tube`), **sem nenhum semicondutor**, o controlador vira uma placa de 172 × 125 mm em 4 camadas com 8 fileiras, **75 válvulas subminiatura a vácuo Raytheon `JAN-6418`** e 113 resistores, 100 % roteada em 7 iterações (2 s) e com 0 erros no DRC do KiCad:
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_tube_3d.jpg" alt="Placa 3D da máquina de estados tanque na família de válvulas a vácuo" width="780">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_tube_3d.jpg" alt="Placa 3D da máquina de estados tanque na família de válvulas a vácuo" width="780">
 </p>
 
 <p align="center">
-  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_tube_top.jpg" alt="Vista superior da placa tanque_tube" width="780">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_tube_top.jpg" alt="Vista superior da placa tanque_tube" width="780">
 </p>
 
 ## Reproduzir
@@ -407,79 +407,79 @@ Nos flip-flops com clear, o fim do teste mostra que o clear é assíncrono e ven
 
 ### RTL: DFFR
 
-![DFFR RTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/rtl/DFFR.png)
+![DFFR RTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/rtl/DFFR.png)
 
 ### RTL: NAND2
 
-![NAND2 RTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/rtl/NAND2.png)
+![NAND2 RTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/rtl/NAND2.png)
 
 ### RTL: TBUF (driver de barramento, com a terminação)
 
-![TBUF RTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/rtl/TBUF.png)
+![TBUF RTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/rtl/TBUF.png)
 
 ### DTL: DFFR (estilo 7474 com 2 NAND2 + 4 NAND3 = 6 NPNs)
 
-![DFFR DTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/dtl/DFFR.png)
+![DFFR DTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/dtl/DFFR.png)
 
 ### DTL: NAND3 (3 diodos de entrada + 2 diodos de level-shift + 1 NPN)
 
-![NAND3 DTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/dtl/NAND3.png)
+![NAND3 DTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/dtl/NAND3.png)
 
 ### CMOS: DFFR
 
-![DFFR CMOS](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cmos/DFFR.png)
+![DFFR CMOS](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/cmos/DFFR.png)
 
 ### CMOS: NOR3 (a mais lenta)
 
-![NOR3 CMOS](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cmos/NOR3.png)
+![NOR3 CMOS](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/cmos/NOR3.png)
 
 ### CMOS: AOI21
 
-![AOI21 CMOS](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cmos/AOI21.png)
+![AOI21 CMOS](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/cmos/AOI21.png)
 
 ### Relés: DFFR
 
-![DFFR relés](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/relay/DFFR.png)
+![DFFR relés](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/relay/DFFR.png)
 
 ### Relés: XOR2 (dois relés; o contato de um deles passa a entrada A adiante)
 
-![XOR2 relés](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/relay/XOR2.png)
+![XOR2 relés](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/relay/XOR2.png)
 
 ### Relés: MUX2 (um relé só: o contato é uma chave bidirecional)
 
-![MUX2 relés](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/relay/MUX2.png)
+![MUX2 relés](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/relay/MUX2.png)
 
 ### CTL: DFFR
 
-![DFFR CTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/ctl/DFFR.png)
+![DFFR CTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/ctl/DFFR.png)
 
 ### CTL: NAND2 (1 núcleo toroidal com inibição de bias + 1 NPN)
 
-![NAND2 CTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/ctl/NAND2.png)
+![NAND2 CTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/ctl/NAND2.png)
 
 ### CTL: XOR2
 
-![XOR2 CTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/ctl/XOR2.png)
+![XOR2 CTL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/ctl/XOR2.png)
 
 ### CDL: DFFR (8 núcleos toroidais + diodos 1N4148, sem transistores)
 
-![DFFR CDL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cdl/DFFR.png)
+![DFFR CDL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/cdl/DFFR.png)
 
 ### CDL: AND2 (coincidência de corrente em 1 único núcleo + 2 diodos)
 
-![AND2 CDL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cdl/AND2.png)
+![AND2 CDL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/cdl/AND2.png)
 
 ### CDL: NOR3 (inibição de fluxo em 1 único núcleo + 3 diodos)
 
-![NOR3 CDL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cdl/NOR3.png)
+![NOR3 CDL](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/cdl/NOR3.png)
 
 ### Válvulas (`tube`): DFFR (17 válvulas subminiatura JAN-6418)
 
-![DFFR tube](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/tube/DFFR.png)
+![DFFR tube](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/tube/DFFR.png)
 
 ### Válvulas (`tube`): NOR3 (3 válvulas JAN-6418 em paralelo)
 
-![NOR3 tube](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/tube/NOR3.png)
+![NOR3 tube](https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/cellsim/tube/NOR3.png)
 
 ## Limites
 
