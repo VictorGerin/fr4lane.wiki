@@ -27,7 +27,7 @@ Cada arquivo tem um papel, sem repetir informação dos outros:
   Q2 Y   b2 GND NPN
   .ends NOR2
   ```
-  São aceitos `M` (MOSFET: dreno gate fonte corpo modelo), `Q` (BJT: coletor base emissor modelo), `R`, `C`, `D` (diodo: anodo catodo modelo), `K` (relé SPDT: bobina+ bobina- comum NA NF modelo; convenção do pcbflow, com a bobina- no GND) e `X` (instância de outro subcircuito). Flip-flops e buffers são montados com `X`, a partir das portas.
+  São aceitos `M` (MOSFET: dreno gate fonte corpo modelo), `Q` (BJT: coletor base emissor modelo), `R`, `C`, `D` (diodo: anodo catodo modelo), `K` (relé SPDT: bobina+ bobina- comum NA NF modelo; convenção do pcbflow, com a bobina- no GND), `T` (núcleo toroidal de ferrite CTL: enrolamentos de entrada `w1` `w2`, inibição/bias `wb`, saída `s` e retorno `gnd`) e `X` (instância de outro subcircuito). Flip-flops e buffers são montados com `X`, a partir das portas.
 - **`.json`:** o que nem o `.lib` nem o `.sp` comportam. Por exemplo, `"layout": {"rows": [["RL","R1","R2"], ["Q1","Q2"]]}` arruma resistores numa fileira e transistores na outra dentro do bloco.
 - **`parts.json`:** liga o modelo do `.sp` ao componente físico, por exemplo `"NPN": BC548, footprint TO-92_Inline_Wide, pinos C=1 B=2 E=3`. Para trocar o transistor de uma família inteira, basta mudar este arquivo.
 - **`footprints.json`:** geometria neutra (pads, furos, courtyard). O `kicad.py` traduz para o formato do KiCad ao escrever a placa.
@@ -87,6 +87,8 @@ A cada execução, antes da síntese:
 | DLAT (latch D, transparente com E = 1) | 16 (4 NANDs) | 23 (4 NORs + inversor) |
 
 A família de relés (`lib/relay`) tem INV, BUF, AND2, NAND2, OR2, NOR2, XOR2, XNOR2 e MUX2 com 1 ou 2 relés (o contato é uma chave bidirecional: o MUX2 sai com 1 relé e o XOR2 com 2), DFF com 4, DFFR com 6 e DLAT com 2, cada bobina com seu diodo. O relé é genérico (5 pinos em grade de 2,54 mm): troque a geometria e a pinagem em `footprints.json` e `parts.json` pelas do relé escolhido antes de fabricar.
+
+A família **CTL** (*Core-Transistor Logic*, `lib/ctl`) combina núcleos toroidais de ferrite de laço retangular (`T`) com transistores NPN BC548 (`Q`) e resistores (`R`). Cada toroide tem dois enrolamentos de entrada positivos (`W1` e `W2`, $+N$ espiras), um enrolamento de inibição/polarização em sentido oposto (`WB`, $-N$ espiras) e um enrolamento secundário (`S`) que excita a base do NPN. Assim, tanto a porta `NOR2` (soma de fluxo: qualquer entrada alta vence a coercividade) quanto a `NAND2` (coincidência de corrente: o enrolamento `WB` recebe uma corrente de bias que cancela o fluxo de uma única entrada alta, exigindo `A=1` e `B=1` para comutar o núcleo) usam **1 único núcleo toroidal e 1 único transistor NPN**. Inclui `INV`, `BUF`, `NOR2`, `NOR3`, `OR2`, `NAND2`, `AND2`, `XOR2`, `XNOR2`, `DLAT`, `DFF` e `DFFR`.
 
 Notas:
 - **CMOS sem portas de transmissão:** o diodo de corpo do MOSFET discreto impede que ele funcione como chave bidirecional.

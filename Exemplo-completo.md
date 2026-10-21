@@ -40,3 +40,13 @@ pcbflow --top tanque --lib rtl
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_top.jpg" alt="Vista superior da placa tanque_rtl" width="780">
 </p>
+
+E na família **CTL** (`pcbflow --top tanque --lib ctl`), usando núcleos toroidais de ferrite + transistores BC548 (47 núcleos toroidais, 38 BC548 e 116 resistores em 148 × 103 mm, 0 erros de DRC):
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_ctl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CTL" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_ctl_top.jpg" alt="Vista superior da placa tanque_ctl" width="780">
+</p>
