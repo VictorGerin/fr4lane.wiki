@@ -1,6 +1,6 @@
 ## Testes
 
-A suíte em `tests/` (pytest) confere o próprio pcbflow. A validação de cada placa (verificação das células, simulações, folgas, conectividade e DRC) diz que *aquela* placa está certa; os testes dizem que uma mudança no código não quebrou o que funcionava.
+A suíte em `tests/` (pytest) confere o próprio fr4lane. A validação de cada placa (verificação das células, simulações, folgas, conectividade e DRC) diz que *aquela* placa está certa; os testes dizem que uma mudança no código não quebrou o que funcionava.
 
 ```sh
 pip install -e ".[fast,test]"     # uma vez: pytest e selenium
@@ -14,10 +14,10 @@ python -m pytest -k fpedit -x     # um grupo, parando no primeiro erro
 | `test_liberty.py` | expressões booleanas (operadores, precedência, `to_verilog`) e leitura de células, flip-flops e latches; o que o leitor recusa |
 | `test_floorplan.py` | formato do floorplan: o que é aceito e cada mensagem de recusa |
 | `test_library.py` | as três famílias: consistência `.sp` x `.lib` x `parts.json`, drive em pior caso, latches, `.lib` gerado; leitor SPICE; `cellcheck` de cada família e de montagens sabotadas de propósito (tem de acusar) |
-| `test_cellsim.py` | simulação analógica no ngspice (`pcbflow-cellsim`): modelos e cantos das famílias (`cmos`, `rtl`, `relay`), geração de subcircuitos SPICE, simulação de células e circuitos (`add4`, `tanque`), exportação de `.cir`, `.png` e `.csv` e detecção de montagens sabotadas |
+| `test_cellsim.py` | simulação analógica no ngspice (`fr4lane-cellsim`): modelos e cantos das famílias (`cmos`, `rtl`, `relay`), geração de subcircuitos SPICE, simulação de células e circuitos (`add4`, `tanque`), exportação de `.cir`, `.png` e `.csv` e detecção de montagens sabotadas |
 | `test_buffering.py` | buffers nas três famílias (o fan-out some e a simulação de componentes continua certa), `--no-buffer` só avisa, árvore de dois níveis, entradas do topo, e as cópias de um macro com os mesmos buffers (o mesmo molde) |
 | `test_check_cache_misc.py` | folgas, conectividade e keepouts numa placa feita à mão; cache do placement; valores SPICE, tempos, escopos |
-| `test_project.py` | `pcbflow.json`: fontes com exclusões, testbench e floorplan por top, procura nas pastas de cima, o que é recusado, e o fluxo pegando tudo do projeto (e `--no-tb`/`--no-floorplan`) |
+| `test_project.py` | `fr4lane.json`: fontes com exclusões, testbench e floorplan por top, procura nas pastas de cima, o que é recusado, e o fluxo pegando tudo do projeto (e `--no-tb`/`--no-floorplan`) |
 | `test_connectors.py` | pinagem dos conectores (barramentos, faixas, VDD/GND/NC), conectores automáticos, posição em cada borda, sobreposição, placa pequena e o espaço que a grade abre em cima e embaixo |
 | `test_hier_geom.py` | posição dos macros (com e sem floorplan, área pequena, macros dentro da área do pai) e o floorplan da lógica solta |
 | `test_flow.py` | fluxo completo: `counter4` nas três famílias (simulações OK, 0 violações, 0 nets incompletas, arquivos do KiCad), 2 e 4 camadas, latches, testbench que falha, reaproveitamento do placement, determinismo, macros (um molde para cópias iguais, cópias idênticas), previsão do editor igual ao placement real, conectores nas quatro bordas em 4 e 2 camadas (com macros e com DRC) e os recusados, erros de entrada e DRC do KiCad (com o `kicad-cli` preenchendo os planos, com o `pcbnew` e sem nenhum dos dois) |
@@ -29,14 +29,14 @@ Os testes são marcados por dependência (`pytest.ini`): `tools` (Yosys e Icarus
 ## Arquitetura do código
 
 ```
-pcbflow/
+fr4lane/
   __main__.py     linha de comando: encadeia as etapas, simulação, report.md, placement.json
-  project.py      pcbflow.json: fontes, testbench, floorplan e pasta de saída de um projeto
+  project.py      fr4lane.json: fontes, testbench, floorplan e pasta de saída de um projeto
   library.py      família de células: leitura, consistência, Liberty unificado, modelos Verilog
   liberty.py      leitor de Liberty (.lib) e das expressões booleanas
   spice.py        leitor dos .subckt (.sp)
   cellcheck.py    simula cada montagem contra a função do .lib
-  cellsim.py      simulação analógica no ngspice (pcbflow-cellsim) de células e circuitos (--design)
+  cellsim.py      simulação analógica no ngspice (fr4lane-cellsim) de células e circuitos (--design)
   drive.py        drive elétrico em pior caso (níveis, corrente de base, capacidade de fan-out)
   synth.py        script e execução do Yosys (mapeamento por módulo, latches)
   netlist.py      netlist do Yosys -> células -> componentes; escreve o netlist de componentes
@@ -52,7 +52,7 @@ pcbflow/
   check.py        verificação de folgas, conectividade e floorplan sobre o cobre
   layout.py       modelo da placa: footprints, pads, trilhas, vias, regras
   kicad.py        escreve .kicad_pcb, .kicad_pro e a lista de materiais
-  drc.py          DRC pelo kicad-cli (pcbflow-drc)
+  drc.py          DRC pelo kicad-cli (fr4lane-drc)
   cache.py        reaproveitamento do placement entre rodadas
   progress.py     linhas de progresso no terminal e no editor
   fpedit.py       editor de floorplan: servidor HTTP local e validação

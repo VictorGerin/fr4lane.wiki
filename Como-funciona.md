@@ -5,7 +5,7 @@ Cada rodada passa por seis etapas, que aparecem no log com o tempo de cada uma:
 | Etapa | O que faz | Onde |
 |---|---|---|
 | **[0/6] Biblioteca** | lê a família de células, confere a consistência dos arquivos, simula cada montagem (`.sp`) contra a função declarada (`.lib`) e confere o drive em pior caso | `library.py`, `cellcheck.py`, `drive.py` |
-| **[1/6] Síntese** | o Yosys sintetiza o Verilog e mapeia para as células da família (cada módulo à parte, para a hierarquia chegar à placa); o pcbflow expande cada célula nos seus componentes, troca as que estouram o fan-out por variantes mais fortes e põe árvores de buffers nas nets que ainda estouram | `synth.py`, `netlist.py`, `sizing.py`, `buffering.py` |
+| **[1/6] Síntese** | o Yosys sintetiza o Verilog e mapeia para as células da família (cada módulo à parte, para a hierarquia chegar à placa); o fr4lane expande cada célula nos seus componentes, troca as que estouram o fan-out por variantes mais fortes e põe árvores de buffers nas nets que ainda estouram | `synth.py`, `netlist.py`, `sizing.py`, `buffering.py` |
 | **[2/6] Simulação** | roda o seu testbench duas vezes: contra o netlist de portas e contra o netlist de componentes (transistores, resistores, relés) | `__main__.py`, `netlist.py` |
 | **[3/6] Placement** | arruma os componentes de cada célula num bloco, distribui os blocos em fileiras (respeitando o floorplan) e minimiza o comprimento de fio por anelamento simulado; com macros, monta e roteia cada bloco repetido à parte | `place.py`, `anneal.py`, `hier.py` |
 | **[4/6] Roteamento** | liga VDD/GND aos planos e roteia os sinais numa grade de 0,5 mm, por negociação entre as nets | `route.py` |
@@ -26,7 +26,7 @@ O netlist de componentes (`<top>_switch.v`) é Verilog estrutural que o Icarus s
 - capacitores e diodos (desacoplamento, supressão da bobina) não afetam a lógica e ficam de fora;
 - cada saída de bloco tem um atraso de transporte de 10 ps; com atraso inercial, o Icarus prenderia glitches como X.
 
-O pcbflow considera que o testbench falhou se a saída tiver `[ERRO`, `ERROR`, `FAILED` ou `FALHOU` (o `vvp` não devolve o código do `$finish`).
+O fr4lane considera que o testbench falhou se a saída tiver `[ERRO`, `ERROR`, `FAILED` ou `FALHOU` (o `vvp` não devolve o código do `$finish`).
 
 ### Placement
 

@@ -1,4 +1,4 @@
-**[pcbflow](Home)**
+**[fr4lane](Home)**
 
 **Primeiros passos**
 - [Instalação](Instalação)
@@ -19,4 +19,4 @@
 **Contribuir**
 - [Desenvolvimento](Desenvolvimento)
 
-[Repositório](https://github.com/VictorGerin/pcbflow)
+[Repositório](https://github.com/VictorGerin/fr4lane)

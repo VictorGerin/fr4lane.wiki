@@ -1,4 +1,4 @@
-Por padrão o pcbflow decide sozinho onde cada módulo fica. Com `--floorplan arquivo.json` você fixa áreas em **coordenadas absolutas**, em mm, a partir do canto superior esquerdo da placa. Num projeto com `pcbflow.json`, o fluxo usa o floorplan que a chave `floorplan` achar para o top (veja [Projeto](Uso#projeto-pcbflowjson)); `--no-floorplan` desliga. Exemplo:
+Por padrão o fr4lane decide sozinho onde cada módulo fica. Com `--floorplan arquivo.json` você fixa áreas em **coordenadas absolutas**, em mm, a partir do canto superior esquerdo da placa. Num projeto com `fr4lane.json`, o fluxo usa o floorplan que a chave `floorplan` achar para o top (veja [Projeto](Uso#projeto-fr4lanejson)); `--no-floorplan` desliga. Exemplo:
 
 ```json
 {

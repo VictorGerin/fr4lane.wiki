@@ -12,7 +12,7 @@ Para ver cada módulo isolado na placa, instancie-os num topo sem fios em comum 
 Para circuitos grandes, módulos podem ser implementados à parte e copiados, no padrão da indústria: **o topo decide onde cada bloco fica (top-down) e cada bloco é feito de baixo para cima (bottom-up)**.
 
 ```sh
-pcbflow --top adder_32bit --lib rtl --macro adder --macro adder_16bit
+fr4lane --top adder_32bit --lib rtl --macro adder --macro adder_16bit
 ```
 
 ou, no floorplan, `"macros": ["adder", "adder_16bit"]`. Um macro é um **tipo** de módulo (o nome do Verilog):

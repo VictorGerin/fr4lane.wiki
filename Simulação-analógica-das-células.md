@@ -1,29 +1,29 @@
-A verificação de cada rodada (o [cellcheck](Bibliotecas-de-células#verificações-automáticas-da-biblioteca)) simula as montagens das células com **chaves ideais**: o transistor (ou o relé) vira uma chave e toda saída tem o mesmo atraso. Isso prova que as ligações e a função de cada `.sp` estão certas, mas não diz nada sobre tempo, níveis de tensão ou corridas internas. O `pcbflow-cellsim` fecha essa lacuna: simula cada célula, e circuitos inteiros, no **ngspice**, como circuito de verdade, com o modelo SPICE dos componentes e nos cantos de pior caso de cada família.
+A verificação de cada rodada (o [cellcheck](Bibliotecas-de-células#verificações-automáticas-da-biblioteca)) simula as montagens das células com **chaves ideais**: o transistor (ou o relé) vira uma chave e toda saída tem o mesmo atraso. Isso prova que as ligações e a função de cada `.sp` estão certas, mas não diz nada sobre tempo, níveis de tensão ou corridas internas. O `fr4lane-cellsim` fecha essa lacuna: simula cada célula, e circuitos inteiros, no **ngspice**, como circuito de verdade, com o modelo SPICE dos componentes e nos cantos de pior caso de cada família.
 
-Os netlists, os vetores de teste, os CSVs completos e os gráficos ficam no repositório, em [`docs/cellsim`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim), para qualquer pessoa repetir a simulação sem o pcbflow.
+Os netlists, os vetores de teste, os CSVs completos e os gráficos ficam no repositório, em [`docs/cellsim`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim), para qualquer pessoa repetir a simulação sem o fr4lane.
 
 | Família | Células | Somador de 4 bits (`add4`) | Máquina de estados (`tanque`) | Material |
 |---|---|---|---|---|
-| RTL (BC548 + resistores) | 12 de 12 OK nos 4 cantos | 512 combinações OK; caminho crítico de 1,8 a 1,9 µs | 17 vetores OK nos 4 cantos; caminho crítico de 834 a 892 ns | [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl) |
-| DTL (diodos 1N4148 + BC548 + resistores) | 13 de 13 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 294 a 385 ns | [`docs/cellsim/dtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/dtl) |
-| CMOS (2N7002 + BSS84) | 11 de 11 OK nos 3 cantos | 512 combinações OK; caminho crítico de 223 a 791 ns | 17 vetores OK nos 3 cantos; caminho crítico de 104 a 350 ns | [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos) |
-| CTL (núcleos de ferrite + BC548) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 1,36 a 1,97 µs | [`docs/cellsim/ctl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/ctl) |
-| CDL (núcleos de ferrite + diodos 1N4148, sem transistores) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 542 a 585 ns | [`docs/cellsim/cdl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cdl) |
-| Válvulas termiônicas a vácuo (`JAN-6418` + resistores) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 1,62 a 1,76 µs | [`docs/cellsim/tube`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/tube) |
-| Relés (SPDT de 5 V) | 12 de 12 OK nos 4 cantos | 512 combinações OK nos 4 cantos; caminho crítico de 43 a 44,9 ms | 17 vetores OK nos 4 cantos; caminho crítico de 18,8 a 20,1 ms | [`docs/cellsim/relay`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/relay) |
+| RTL (BC548 + resistores) | 12 de 12 OK nos 4 cantos | 512 combinações OK; caminho crítico de 1,8 a 1,9 µs | 17 vetores OK nos 4 cantos; caminho crítico de 834 a 892 ns | [`docs/cellsim/rtl`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim/rtl) |
+| DTL (diodos 1N4148 + BC548 + resistores) | 13 de 13 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 294 a 385 ns | [`docs/cellsim/dtl`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim/dtl) |
+| CMOS (2N7002 + BSS84) | 11 de 11 OK nos 3 cantos | 512 combinações OK; caminho crítico de 223 a 791 ns | 17 vetores OK nos 3 cantos; caminho crítico de 104 a 350 ns | [`docs/cellsim/cmos`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim/cmos) |
+| CTL (núcleos de ferrite + BC548) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 1,36 a 1,97 µs | [`docs/cellsim/ctl`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim/ctl) |
+| CDL (núcleos de ferrite + diodos 1N4148, sem transistores) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 542 a 585 ns | [`docs/cellsim/cdl`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim/cdl) |
+| Válvulas termiônicas a vácuo (`JAN-6418` + resistores) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 1,62 a 1,76 µs | [`docs/cellsim/tube`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim/tube) |
+| Relés (SPDT de 5 V) | 12 de 12 OK nos 4 cantos | 512 combinações OK nos 4 cantos; caminho crítico de 43 a 44,9 ms | 17 vetores OK nos 4 cantos; caminho crítico de 18,8 a 20,1 ms | [`docs/cellsim/relay`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim/relay) |
 
 ## Como rodar
 
 ```sh
 # Windows (MSYS2): pacman -S mingw-w64-ucrt-x86_64-ngspice     Debian/Ubuntu: sudo apt install ngspice
-pcbflow-cellsim --lib rtl                                          # todas as células, em todos os cantos
-pcbflow-cellsim --lib cmos --cells DFF NAND2                       # só algumas
-pcbflow-cellsim --lib rtl --export docs/cellsim/rtl                # também grava netlists, gráficos e README
-pcbflow-cellsim --lib cmos --design add4 --src examples/demo/demo_top.v --shuffle   # um circuito combinacional
-pcbflow-cellsim --lib rtl --design tanque --src examples/tanque/tanque.v            # uma máquina de estados
+fr4lane-cellsim --lib rtl                                          # todas as células, em todos os cantos
+fr4lane-cellsim --lib cmos --cells DFF NAND2                       # só algumas
+fr4lane-cellsim --lib rtl --export docs/cellsim/rtl                # também grava netlists, gráficos e README
+fr4lane-cellsim --lib cmos --design add4 --src examples/demo/demo_top.v --shuffle   # um circuito combinacional
+fr4lane-cellsim --lib rtl --design tanque --src examples/tanque/tanque.v            # uma máquina de estados
 ```
 
-O relatório sai em `build/cellsim/<família>/report.md` (e, com `--export` ou `--csv`, os dados de todos os vetores e cantos saem em `<circuito>.csv`). O ngspice é procurado no PATH, na instalação do MSYS2 ou em `PCBFLOW_NGSPICE`.
+O relatório sai em `build/cellsim/<família>/report.md` (e, com `--export` ou `--csv`, os dados de todos os vetores e cantos saem em `<circuito>.csv`). O ngspice é procurado no PATH, na instalação do MSYS2 ou em `FR4LANE_NGSPICE`.
 
 ## O que é simulado
 
@@ -32,7 +32,7 @@ O relatório sai em `build/cellsim/<família>/report.md` (e, com `--export` ou `
 | Combinacional | Todas as combinações de entrada. Confere o nível da saída e o que a porta seguinte entende dele, e mede o atraso. |
 | Flip-flop | Uma sequência de dados nas bordas do clock e o clear assíncrono. Mede clock → Q, o menor período que funciona, o hold e o setup. |
 | Latch | Transparente com o enable ligado e travado com ele desligado. Mede D → Q. |
-| Circuito (`--design`) | O Verilog passa pelo pcbflow (síntese, sizing e buffers) e cada célula vira uma instância no ngspice. Suporta circuitos combinacionais e sequenciais (máquinas de estados, contadores, registradores), conferindo cada vetor contra a lógica do netlist e medindo o caminho crítico com as cargas reais entre as portas. |
+| Circuito (`--design`) | O Verilog passa pelo fr4lane (síntese, sizing e buffers) e cada célula vira uma instância no ngspice. Suporta circuitos combinacionais e sequenciais (máquinas de estados, contadores, registradores), conferindo cada vetor contra a lógica do netlist e medindo o caminho crítico com as cargas reais entre as portas. |
 
 Duas escolhas tornam o teste mais duro que o uso normal:
 
@@ -45,7 +45,7 @@ Cada família declara em `"spice"` no `library.json` os modelos, os cantos, os n
 
 ### RTL
 
-O modelo do BC548B é o da biblioteca `standard.bjt` do LTspice (Gummel-Poon, `mfg=Fairchild`), em `pcbflow/lib/rtl/spice/BC548B.lib`. Ele é da faixa B (β = 250). A família é dimensionada com β mínimo de 110, para aceitar qualquer BC548, e os cantos trocam o β:
+O modelo do BC548B é o da biblioteca `standard.bjt` do LTspice (Gummel-Poon, `mfg=Fairchild`), em `fr4lane/lib/rtl/spice/BC548B.lib`. Ele é da faixa B (β = 250). A família é dimensionada com β mínimo de 110, para aceitar qualquer BC548, e os cantos trocam o β:
 
 | Canto | VDD | Temperatura | Resistores | β | Para quê |
 |---|---:|---:|---|---:|---|
@@ -56,14 +56,14 @@ O modelo do BC548B é o da biblioteca `standard.bjt` do LTspice (Gummel-Poon, `m
 
 ### DTL (Diode-Transistor Logic — diodos 1N4148 + BC548 + resistores)
 
-A família `dtl` combina o modelo SPICE do diodo rápido `1N4148` da Nexperia (`pcbflow/lib/dtl/spice/1N4148.lib`) com o modelo Gummel-Poon do `BC548B` (`pcbflow/lib/dtl/spice/BC548B.lib`), nos mesmos 4 cantos de processo, tensão e temperatura da RTL:
+A família `dtl` combina o modelo SPICE do diodo rápido `1N4148` da Nexperia (`fr4lane/lib/dtl/spice/1N4148.lib`) com o modelo Gummel-Poon do `BC548B` (`fr4lane/lib/dtl/spice/BC548B.lib`), nos mesmos 4 cantos de processo, tensão e temperatura da RTL:
 
 - **Porta `NAND` DTL clássica (série 930 / IBM 1401):** as entradas ligam aos catodos dos diodos `D1`, `D2`, `D3` (cujo anodo comum `d1` vai ao `VDD` por `R1 = 4,7 kΩ`), seguidos de dois diodos de deslocamento de nível em série (`DS1` e `DS2`, que elevam o limiar de condução para $2 V_D + V_{BE} \approx 2{,}0\text{ V}$), um resistor de descarga rápida de base (`RB = 10 kΩ` ao `GND`) e **1 único transistor NPN `BC548`** (`RL = 1,5 kΩ`);
 - **Sem empilhamento de transistores:** diferentemente da RTL (que empilha 2 NPNs em série na `NAND2` e não suporta `NAND3`), na DTL tanto a `NAND2` quanto a `NAND3` usam apenas **1 transistor NPN**, mantendo $V_{\text{OL}} \approx 0{,}08\text{ V}$ e reduzindo pela metade o número de transistores em flip-flops (`DFF` e `DFFR` estilo 7474 usam apenas 6 NPNs).
 
 ### CMOS
 
-O 2N7002 e o BSS84 vêm da lista de modelos de MOSFETs da Diodes Incorporated (nível 1, L = W = 100 µm), em `pcbflow/lib/cmos/spice/`. Os cantos levam o limiar de cada transistor aos extremos da faixa da ficha (2N7002 de 1,0 a 2,5 V; BSS84 de −0,8 a −2,0 V):
+O 2N7002 e o BSS84 vêm da lista de modelos de MOSFETs da Diodes Incorporated (nível 1, L = W = 100 µm), em `fr4lane/lib/cmos/spice/`. Os cantos levam o limiar de cada transistor aos extremos da faixa da ficha (2N7002 de 1,0 a 2,5 V; BSS84 de −0,8 a −2,0 V):
 
 | Canto | VDD | Temperatura | Limiar 2N7002 / BSS84 |
 |---|---:|---:|---|
@@ -73,7 +73,7 @@ O 2N7002 e o BSS84 vêm da lista de modelos de MOSFETs da Diodes Incorporated (n
 
 ### Relés
 
-Um relé é mecânico e não tem modelo SPICE de fabricante. O pcbflow usa um modelo comportamental a partir da ficha do Omron G5V-1, um relé SPDT de sinal com bobina de 30 mA, como o da família, sempre do lado do pior caso:
+Um relé é mecânico e não tem modelo SPICE de fabricante. O fr4lane usa um modelo comportamental a partir da ficha do Omron G5V-1, um relé SPDT de sinal com bobina de 30 mA, como o da família, sempre do lado do pior caso:
 
 - **Bobina:** 167 Ω, com a escala dela por canto (tolerância de ±10 % e +0,39 %/°C do cobre) e constante de tempo magnética/mecânica (RC de 0,4 ms);
 - **Atraca e solta pela corrente:** atraca com 21,8 mA (80 % da tensão nominal no limite superior de +10 % da bobina: 4 V / 183,7 Ω) e solta abaixo de 2,7 mA (10 %, o mínimo);
@@ -83,7 +83,7 @@ O diodo de supressão é o 1N4148 da Nexperia.
 
 ### CTL (Core-Transistor Logic — núcleos toroidais de ferrite + BC548)
 
-A família `ctl` modela um núcleo toroidal de ferrite de laço retangular (`pcbflow/lib/ctl/spice/FERRITE.lib`) acoplado ao modelo Gummel-Poon do transistor regenerador `BC548B`:
+A família `ctl` modela um núcleo toroidal de ferrite de laço retangular (`fr4lane/lib/ctl/spice/FERRITE.lib`) acoplado ao modelo Gummel-Poon do transistor regenerador `BC548B`:
 
 - **Enrolamentos e força magnetomotriz (FMM):** cada toroide possui dois enrolamentos de entrada positivos (`W1` e `W2`, $+N$ espiras) e um enrolamento de inibição/polarização em sentido oposto (`WB`, $-N$ espiras), com resistência CC de 10 Ω escalada por `kcore`. A FMM líquida é $I_{\text{mmf}} = I(W_1) + I(W_2) - I(W_B)$;
 - **Inércia magnética e laço de histerese:** a comutação das paredes de domínio magnético (tempo de chaveamento de Peaker $\tau_{\text{sw}} \approx 120\text{ ns}$) alimenta uma chave controlada por histerese com limiar coercivo $I_c = 0{,}12\text{ mA} \pm 0{,}02\text{ mA}$ escalado por `kic` conforme a temperatura do ferrite (a coercividade sobe a 0 °C no canto lento e cai a 70 °C nos cantos rápido e quente);
@@ -91,14 +91,14 @@ A família `ctl` modela um núcleo toroidal de ferrite de laço retangular (`pcb
 
 ### CDL (Core-Diode Logic — núcleos toroidais de ferrite + diodos 1N4148, sem transistores)
 
-A família `cdl` modela o estágio magnético de amplificação toroidal (`pcbflow/lib/cdl/spice/MAGAMP.lib`) acoplado aos diodos `1N4148` da Nexperia (`pcbflow/lib/cdl/spice/1N4148.lib`), sem transistores:
+A família `cdl` modela o estágio magnético de amplificação toroidal (`fr4lane/lib/cdl/spice/MAGAMP.lib`) acoplado aos diodos `1N4148` da Nexperia (`fr4lane/lib/cdl/spice/1N4148.lib`), sem transistores:
 
 - **Isolamento unidirecional por diodos e lógica em um único núcleo:** cada entrada passa por um diodo `1N4148` em série que bloqueia correntes reversas entre entradas e enrolamentos. Isso permite construir em **um único núcleo toroidal** tanto a porta `OR2` (diodos somando corrente em `W1`), quanto a `INV`/`NOR2`/`NOR3` (polarização constante de `VDD` em `W1` via `RB=10 kΩ` e inibição magnética por diodos no enrolamento reverso `WB` via `R1=3,3 kΩ`), quanto a `AND2` (coincidência de corrente nas entradas `W1` e `W2` via `6,8 kΩ` contra polarização de inibição em `WB` via `10 kΩ`);
 - **Regeneração magnética:** quando a força magnetomotriz líquida supera o limiar coercivo ($I_c = 0{,}14\text{ mA} \pm 0{,}02\text{ mA}$ após $\tau_{\text{sw}} \approx 120\text{ ns}$), a saída `S` fornece $V_{\text{OH}} \approx 4{,}2\text{ V}$ sobre a carga resistiva `RL = 2,2 kΩ`; quando o núcleo é inibido/resetado, `RL` leva a saída a $0{,}00\text{ V}$.
 
 ### Válvulas termiônicas a vácuo (`JAN-6418`)
 
-A família `tube` modela a válvula subminiatura Raytheon `JAN-6418` (`pcbflow/lib/tube/spice/JAN6418.lib`) em regime de chaveamento e carga espacial:
+A família `tube` modela a válvula subminiatura Raytheon `JAN-6418` (`fr4lane/lib/tube/spice/JAN6418.lib`) em regime de chaveamento e carga espacial:
 
 - **Lei de Child-Langmuir (potência $3/2$):** a corrente eletrônica no vácuo entre catodo (`K`) e placa/anodo (`P`) segue $I_P \propto \max(0,\, V_{GK}\cdot k_\mu - V_{\text{corte}} + V_{PK}/\mu)^{3/2}$ com fator de amplificação $\mu = 25$, resistência de escoamento de grade (*grid-leak*) $R_{gk} = 220\text{ k}\Omega$ e condução de grade positiva no vácuo ($R_S = 150\text{ k}\Omega$);
 - **Capacitâncias intereletródicas da ficha técnica e efeito Miller:** inclui as três capacitâncias físicas entre os eletrodos ($C_{gk} = 2{,}8\text{ pF}$, $C_{pk} = 2{,}0\text{ pF}$ e a capacitância Miller placa-grade $C_{gp} = 2{,}2\text{ pF}$), além da variação da perveância/emissão catódica nos cantos (`kgm = 0,8` no canto lento simulando queda de emissão do filamento, e `kgm = 1,25` no canto rápido).
@@ -124,7 +124,7 @@ As 12 células passam nos 4 cantos.
 
 **O que a simulação mostrou na RTL:**
 
-- **O DFFR tinha um nó que, para o SPICE, era outro.** O reset (`R`) e o reset invertido (`r`) diferiam só na caixa. Para o pcbflow são nós diferentes, e as placas estavam certas. Mas o SPICE não diferencia maiúsculas, e num simulador o inversor do reset ficava com a entrada ligada na saída. O nó virou `rn`, e a biblioteca agora recusa nós que só diferem na caixa.
+- **O DFFR tinha um nó que, para o SPICE, era outro.** O reset (`R`) e o reset invertido (`r`) diferiam só na caixa. Para o fr4lane são nós diferentes, e as placas estavam certas. Mas o SPICE não diferencia maiúsculas, e num simulador o inversor do reset ficava com a entrada ligada na saída. O nó virou `rn`, e a biblioteca agora recusa nós que só diferem na caixa.
 - **O NAND2 tem pouca margem no canto lento.** Com as duas entradas em 1,5 V, β = 110 e 0 °C, os dois NPN empilhados não saturam bem e o 0 da saída fica em 0,59 V. A porta seguinte ainda entende 0, então é um aviso, não uma falha.
 - **O hold do DFF é menor que o clock → Q, mas com pouca folga.** O hold chega a 500 ns no canto lento, e o clock → Q mínimo é de 510 ns. A diferença de chegada do clock entre flip-flops vizinhos não pode passar de algumas centenas de ns.
 - **Um circuito RTL desse tipo roda na casa das centenas de kHz.** Cada célula aguenta 500 kHz, e o somador de 4 bits leva até 1,9 µs. É bem acima do que o computador do Ben Eater usa.
@@ -263,122 +263,122 @@ As 12 células passam nos 4 cantos (típico, lento, rápido e quente).
 
 ## Circuito combinacional inteiro: somador de 4 bits (`add4`)
 
-O `add4` do exemplo [`demo_top`](Exemplo-completo) (4 somadores completos em cascata) passa pelo pcbflow como qualquer projeto. Depois, as 512 combinações de `a`, `b` e `ci` rodam no ngspice com o netlist inteiro (36 células: 204 componentes na RTL e 144 na CMOS; 20 células e 80 componentes nos relés), em lotes (64 vetores, 8 nos relés), e os resultados completos saem em `add4.csv`.
+O `add4` do exemplo [`demo_top`](Exemplo-completo) (4 somadores completos em cascata) passa pelo fr4lane como qualquer projeto. Depois, as 512 combinações de `a`, `b` e `ci` rodam no ngspice com o netlist inteiro (36 células: 204 componentes na RTL e 144 na CMOS; 20 células e 80 componentes nos relés), em lotes (64 vetores, 8 nos relés), e os resultados completos saem em `add4.csv`.
 
 | Família | Cantos | Sem convergir | Caminho crítico | Dados |
 |---|---|---:|---|---|
-| RTL | 4 de 4 OK | 0 % | 1,76 µs (típico) a 1,91 µs (quente) | [`add4.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/add4.csv) |
-| CMOS | 3 de 3 OK | 0 % | 223 ns (rápido) a 791 ns (lento) | [`add4.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/add4.csv) |
-| Relés | 4 de 4 OK | 0 % | 43 ms (típico) a 44,9 ms (quente) | [`add4.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/relay/add4.csv) |
+| RTL | 4 de 4 OK | 0 % | 1,76 µs (típico) a 1,91 µs (quente) | [`add4.csv`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/rtl/add4.csv) |
+| CMOS | 3 de 3 OK | 0 % | 223 ns (rápido) a 791 ns (lento) | [`add4.csv`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/cmos/add4.csv) |
+| Relés | 4 de 4 OK | 0 % | 43 ms (típico) a 44,9 ms (quente) | [`add4.csv`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/relay/add4.csv) |
 
 O pior caso é sempre um bit alto da soma (`s[3]` ou `co`), quando o carry atravessa os quatro somadores. Nos gráficos aparecem também os **glitches** da propagação do carry (e o **bounce** mecânico nos relés): pontas curtas nas saídas quando várias entradas mudam ao mesmo tempo. É o comportamento real do circuito, e o motivo de só se ler a saída depois do caminho crítico.
 
 ### RTL (os primeiros 32 vetores embaralhados)
 
-![add4 RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/add4.png)
+![add4 RTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/rtl/add4.png)
 
 ### CMOS (os primeiros 32 vetores embaralhados)
 
-![add4 CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/add4.png)
+![add4 CMOS](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cmos/add4.png)
 
 ### Relés (os primeiros 8 vetores embaralhados)
 
-![add4 relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/add4.png)
+![add4 relés](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/relay/add4.png)
 
 ## Circuito sequencial inteiro: máquina de estados (`tanque`)
 
-O módulo [`tanque`](https://github.com/VictorGerin/pcbflow/blob/main/examples/tanque/tanque.v) controla uma bomba d'água a partir de dois sensores de nível (`nivel_baixo` e `nivel_alto`), percorrendo em ciclo 4 estados codificados em 2 flip-flops `DFFR` (`VAZIO = 00`, `ENCHENDO = 01`, `CHEIO = 10` e `ESVAZIANDO = 11`) e acionando a saída `bomba` durante o estado `ENCHENDO`.
+O módulo [`tanque`](https://github.com/VictorGerin/fr4lane/blob/main/examples/tanque/tanque.v) controla uma bomba d'água a partir de dois sensores de nível (`nivel_baixo` e `nivel_alto`), percorrendo em ciclo 4 estados codificados em 2 flip-flops `DFFR` (`VAZIO = 00`, `ENCHENDO = 01`, `CHEIO = 10` e `ESVAZIANDO = 11`) e acionando a saída `bomba` durante o estado `ENCHENDO`.
 
-Na simulação analógica com `--design tanque`, o `pcbflow-cellsim` sintetiza a máquina de estados completa (flip-flops `DFFR` + portas combinacionais de transição e saída) e aplica uma sequência de 17 vetores começando pelo reset assíncrono (`rst_n = 0`) seguido de pulsos de `clk` que percorrem todas as combinações dos sensores e transições de estado:
+Na simulação analógica com `--design tanque`, o `fr4lane-cellsim` sintetiza a máquina de estados completa (flip-flops `DFFR` + portas combinacionais de transição e saída) e aplica uma sequência de 17 vetores começando pelo reset assíncrono (`rst_n = 0`) seguido de pulsos de `clk` que percorrem todas as combinações dos sensores e transições de estado:
 
 | Família | Células / Componentes | Cantos | Caminho crítico (`clk` → `bomba` / `estado`) | Dados e Resumo |
 |---|---|---|---|---|
-| RTL | 21 células (2 `DFFR`, 11 `NAND2`, 4 `INV`, 2 `AND2`, 2 `NOR2`) / 177 componentes | 4 de 4 OK | 834 ns (típico) a 892 ns (quente) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/tanque.csv) |
-| DTL | 18 células (2 `BUF`, 2 `DFFR`, 4 `INV`, 2 `NAND2`, 5 `NAND3`, 1 `NOR2`, 2 `XOR2`) / 292 componentes (36 NPN, 147 diodos, 109 R) | 4 de 4 OK | 294 ns (lento) a 385 ns (rápido) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/dtl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/dtl/tanque.csv) |
-| CMOS | 21 células / 152 componentes | 3 de 3 OK | 104 ns (rápido) a 350 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/tanque.csv) |
-| CTL | 17 células (2 `DFFR`, 4 `INV`, 2 `NAND2`, 3 `NOR2`, 3 `NOR3`, 1 `OR2`, 2 `XOR2`) / 201 componentes | 4 de 4 OK | 1,36 µs (lento) a 1,97 µs (rápido) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/ctl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/ctl/tanque.csv) |
-| CDL | 15 células (1 `AND2`, 2 `DFFR`, 3 `INV`, 2 `NOR2`, 4 `NOR3`, 1 `OR2`, 2 `XNOR2`) / 201 componentes (33 núcleos, 69 diodos, 99 R) | 4 de 4 OK | 542 ns (rápido) a 585 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cdl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cdl/tanque.csv) |
-| Válvulas (`tube`) | 19 células (2 `DFFR`, 4 `INV`, 4 `NAND2`, 3 `NOR2`, 3 `NOR3`, 2 `OR2`, 1 `XOR2`) / 188 componentes (75 válvulas `JAN-6418`, 113 R) | 4 de 4 OK | 1,62 µs (rápido) a 1,76 µs (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/tube/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/tube/tanque.csv) |
-| Relés | 15 células / 64 componentes | 4 de 4 OK | 18,8 ms (rápido) a 20,1 ms (quente) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/relay/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/relay/tanque.csv) |
+| RTL | 21 células (2 `DFFR`, 11 `NAND2`, 4 `INV`, 2 `AND2`, 2 `NOR2`) / 177 componentes | 4 de 4 OK | 834 ns (típico) a 892 ns (quente) | [`tanque.md`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/rtl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/rtl/tanque.csv) |
+| DTL | 18 células (2 `BUF`, 2 `DFFR`, 4 `INV`, 2 `NAND2`, 5 `NAND3`, 1 `NOR2`, 2 `XOR2`) / 292 componentes (36 NPN, 147 diodos, 109 R) | 4 de 4 OK | 294 ns (lento) a 385 ns (rápido) | [`tanque.md`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/dtl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/dtl/tanque.csv) |
+| CMOS | 21 células / 152 componentes | 3 de 3 OK | 104 ns (rápido) a 350 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/cmos/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/cmos/tanque.csv) |
+| CTL | 17 células (2 `DFFR`, 4 `INV`, 2 `NAND2`, 3 `NOR2`, 3 `NOR3`, 1 `OR2`, 2 `XOR2`) / 201 componentes | 4 de 4 OK | 1,36 µs (lento) a 1,97 µs (rápido) | [`tanque.md`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/ctl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/ctl/tanque.csv) |
+| CDL | 15 células (1 `AND2`, 2 `DFFR`, 3 `INV`, 2 `NOR2`, 4 `NOR3`, 1 `OR2`, 2 `XNOR2`) / 201 componentes (33 núcleos, 69 diodos, 99 R) | 4 de 4 OK | 542 ns (rápido) a 585 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/cdl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/cdl/tanque.csv) |
+| Válvulas (`tube`) | 19 células (2 `DFFR`, 4 `INV`, 4 `NAND2`, 3 `NOR2`, 3 `NOR3`, 2 `OR2`, 1 `XOR2`) / 188 componentes (75 válvulas `JAN-6418`, 113 R) | 4 de 4 OK | 1,62 µs (rápido) a 1,76 µs (lento) | [`tanque.md`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/tube/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/tube/tanque.csv) |
+| Relés | 15 células / 64 componentes | 4 de 4 OK | 18,8 ms (rápido) a 20,1 ms (quente) | [`tanque.md`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/relay/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/fr4lane/blob/main/docs/cellsim/relay/tanque.csv) |
 
 ### Máquina de estados `tanque` — RTL
 
-![tanque RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/tanque.png)
+![tanque RTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/rtl/tanque.png)
 
 ### Máquina de estados `tanque` — DTL (diodos 1N4148 + BC548)
 
-![tanque DTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/dtl/tanque.png)
+![tanque DTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/dtl/tanque.png)
 
 ### Máquina de estados `tanque` — CMOS
 
-![tanque CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/tanque.png)
+![tanque CMOS](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cmos/tanque.png)
 
 ### Máquina de estados `tanque` — CTL (núcleos de ferrite + BC548)
 
-![tanque CTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/ctl/tanque.png)
+![tanque CTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/ctl/tanque.png)
 
 ### Máquina de estados `tanque` — CDL (núcleos de ferrite + diodos 1N4148, sem transistores)
 
-![tanque CDL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cdl/tanque.png)
+![tanque CDL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cdl/tanque.png)
 
 ### Máquina de estados `tanque` — Válvulas Termiônicas a Vácuo (`JAN-6418`)
 
-![tanque tube](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/tube/tanque.png)
+![tanque tube](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/tube/tanque.png)
 
 ### Máquina de estados `tanque` — Relés
 
-![tanque relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/tanque.png)
+![tanque relés](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/relay/tanque.png)
 
 ### Placas geradas (`tanque` nas famílias RTL, DTL, CTL e CDL)
 
-O mesmo módulo [`tanque`](https://github.com/VictorGerin/pcbflow/tree/main/examples/tanque) passado ao `pcbflow --top tanque --lib rtl` gera uma placa de 131 × 103 mm em 4 camadas com 7 fileiras, 70 transistores BC548 e 107 resistores, 100 % roteada em 7 iterações e com 0 erros no DRC do KiCad:
+O mesmo módulo [`tanque`](https://github.com/VictorGerin/fr4lane/tree/main/examples/tanque) passado ao `fr4lane --top tanque --lib rtl` gera uma placa de 131 × 103 mm em 4 camadas com 7 fileiras, 70 transistores BC548 e 107 resistores, 100 % roteada em 7 iterações e com 0 erros no DRC do KiCad:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_3d.jpg" alt="Placa 3D da máquina de estados tanque na família RTL" width="780">
+  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_3d.jpg" alt="Placa 3D da máquina de estados tanque na família RTL" width="780">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_top.jpg" alt="Vista superior da placa tanque_rtl" width="780">
+  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_top.jpg" alt="Vista superior da placa tanque_rtl" width="780">
 </p>
 
-Na família **DTL** (`pcbflow --top tanque --lib dtl`), usando diodos `1N4148` + transistores `BC548`, o controlador usa **apenas 36 transistores BC548** (metade dos 70 da RTL, graças às portas `NAND3` de 1 transistor e aos `DFFR` de 6 transistores), 147 diodos `1N4148` e 109 resistores numa placa de 171 × 131 mm em 4 camadas com 9 fileiras, 100 % roteada em 9 iterações (1 s) e com 0 erros no DRC do KiCad:
+Na família **DTL** (`fr4lane --top tanque --lib dtl`), usando diodos `1N4148` + transistores `BC548`, o controlador usa **apenas 36 transistores BC548** (metade dos 70 da RTL, graças às portas `NAND3` de 1 transistor e aos `DFFR` de 6 transistores), 147 diodos `1N4148` e 109 resistores numa placa de 171 × 131 mm em 4 camadas com 9 fileiras, 100 % roteada em 9 iterações (1 s) e com 0 erros no DRC do KiCad:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_dtl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família DTL" width="780">
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_dtl_top.jpg" alt="Vista superior da placa tanque_dtl" width="780">
-</p>
-
-Na família **CTL** (`pcbflow --top tanque --lib ctl`), o controlador vira uma placa de 148 × 103 mm em 4 camadas com 7 fileiras, **47 núcleos toroidais de ferrite**, 38 transistores BC548 e 116 resistores, 100 % roteada em 9 iterações e com 0 erros no DRC do KiCad:
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_ctl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CTL" width="780">
+  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_dtl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família DTL" width="780">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_ctl_top.jpg" alt="Vista superior da placa tanque_ctl" width="780">
+  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_dtl_top.jpg" alt="Vista superior da placa tanque_dtl" width="780">
 </p>
 
-E na família **CDL** (`pcbflow --top tanque --lib cdl`), **sem nenhum transistor**, o controlador vira uma placa de 141 × 101 mm em 4 camadas com 7 fileiras, **33 núcleos toroidais de ferrite**, 69 diodos `1N4148` e 99 resistores, 100 % roteada em 10 iterações e com 0 erros no DRC do KiCad:
+Na família **CTL** (`fr4lane --top tanque --lib ctl`), o controlador vira uma placa de 148 × 103 mm em 4 camadas com 7 fileiras, **47 núcleos toroidais de ferrite**, 38 transistores BC548 e 116 resistores, 100 % roteada em 9 iterações e com 0 erros no DRC do KiCad:
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_cdl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CDL" width="780">
-</p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_cdl_top.jpg" alt="Vista superior da placa tanque_cdl" width="780">
-</p>
-
-E na família de **válvulas termiônicas a vácuo** (`pcbflow --top tanque --lib tube`), **sem nenhum semicondutor**, o controlador vira uma placa de 172 × 125 mm em 4 camadas com 8 fileiras, **75 válvulas subminiatura a vácuo Raytheon `JAN-6418`** e 113 resistores, 100 % roteada em 7 iterações (2 s) e com 0 erros no DRC do KiCad:
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_tube_3d.jpg" alt="Placa 3D da máquina de estados tanque na família de válvulas a vácuo" width="780">
+  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_ctl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CTL" width="780">
 </p>
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_tube_top.jpg" alt="Vista superior da placa tanque_tube" width="780">
+  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_ctl_top.jpg" alt="Vista superior da placa tanque_ctl" width="780">
+</p>
+
+E na família **CDL** (`fr4lane --top tanque --lib cdl`), **sem nenhum transistor**, o controlador vira uma placa de 141 × 101 mm em 4 camadas com 7 fileiras, **33 núcleos toroidais de ferrite**, 69 diodos `1N4148` e 99 resistores, 100 % roteada em 10 iterações e com 0 erros no DRC do KiCad:
+
+<p align="center">
+  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_cdl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CDL" width="780">
+</p>
+
+<p align="center">
+  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_cdl_top.jpg" alt="Vista superior da placa tanque_cdl" width="780">
+</p>
+
+E na família de **válvulas termiônicas a vácuo** (`fr4lane --top tanque --lib tube`), **sem nenhum semicondutor**, o controlador vira uma placa de 172 × 125 mm em 4 camadas com 8 fileiras, **75 válvulas subminiatura a vácuo Raytheon `JAN-6418`** e 113 resistores, 100 % roteada em 7 iterações (2 s) e com 0 erros no DRC do KiCad:
+
+<p align="center">
+  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_tube_3d.jpg" alt="Placa 3D da máquina de estados tanque na família de válvulas a vácuo" width="780">
+</p>
+
+<p align="center">
+  <img src="https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/img/tanque_tube_top.jpg" alt="Vista superior da placa tanque_tube" width="780">
 </p>
 
 ## Reproduzir
@@ -397,89 +397,89 @@ Cada `<CÉLULA>.cir` (assim como `add4.cir` e `tanque.cir`) em `docs/cellsim/<fa
 ngspice -b NAND2.cir      # imprime as medidas (s_Y_0 = 3.1, ...) e grava NAND2.dat com as formas de onda
 ```
 
-Os netlists publicados são o teste funcional no canto típico. Os outros cantos, os arquivos `.csv` com todos os vetores e as varreduras de período, hold e setup saem do `pcbflow-cellsim`.
+Os netlists publicados são o teste funcional no canto típico. Os outros cantos, os arquivos `.csv` com todos os vetores e as varreduras de período, hold e setup saem do `fr4lane-cellsim`.
 
 ## Formas de onda (canto típico)
 
-Saídas em vermelho, com as faixas de 0 e 1 tracejadas. Todas as células estão nos READMEs de [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl), [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos) e [`docs/cellsim/relay`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/relay).
+Saídas em vermelho, com as faixas de 0 e 1 tracejadas. Todas as células estão nos READMEs de [`docs/cellsim/rtl`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim/rtl), [`docs/cellsim/cmos`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim/cmos) e [`docs/cellsim/relay`](https://github.com/VictorGerin/fr4lane/tree/main/docs/cellsim/relay).
 
 Nos flip-flops com clear, o fim do teste mostra que o clear é assíncrono e vence o clock e o dado: com Q em 1, o clear chega no meio de um ciclo e Q cai na hora; numa borda de subida com D = 1, Q continua em 0; ao soltar, Q volta a 1 na borda seguinte.
 
 ### RTL: DFFR
 
-![DFFR RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/DFFR.png)
+![DFFR RTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/rtl/DFFR.png)
 
 ### RTL: NAND2
 
-![NAND2 RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/NAND2.png)
+![NAND2 RTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/rtl/NAND2.png)
 
 ### RTL: TBUF (driver de barramento, com a terminação)
 
-![TBUF RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/TBUF.png)
+![TBUF RTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/rtl/TBUF.png)
 
 ### DTL: DFFR (estilo 7474 com 2 NAND2 + 4 NAND3 = 6 NPNs)
 
-![DFFR DTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/dtl/DFFR.png)
+![DFFR DTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/dtl/DFFR.png)
 
 ### DTL: NAND3 (3 diodos de entrada + 2 diodos de level-shift + 1 NPN)
 
-![NAND3 DTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/dtl/NAND3.png)
+![NAND3 DTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/dtl/NAND3.png)
 
 ### CMOS: DFFR
 
-![DFFR CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/DFFR.png)
+![DFFR CMOS](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cmos/DFFR.png)
 
 ### CMOS: NOR3 (a mais lenta)
 
-![NOR3 CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/NOR3.png)
+![NOR3 CMOS](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cmos/NOR3.png)
 
 ### CMOS: AOI21
 
-![AOI21 CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/AOI21.png)
+![AOI21 CMOS](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cmos/AOI21.png)
 
 ### Relés: DFFR
 
-![DFFR relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/DFFR.png)
+![DFFR relés](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/relay/DFFR.png)
 
 ### Relés: XOR2 (dois relés; o contato de um deles passa a entrada A adiante)
 
-![XOR2 relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/XOR2.png)
+![XOR2 relés](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/relay/XOR2.png)
 
 ### Relés: MUX2 (um relé só: o contato é uma chave bidirecional)
 
-![MUX2 relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/MUX2.png)
+![MUX2 relés](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/relay/MUX2.png)
 
 ### CTL: DFFR
 
-![DFFR CTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/ctl/DFFR.png)
+![DFFR CTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/ctl/DFFR.png)
 
 ### CTL: NAND2 (1 núcleo toroidal com inibição de bias + 1 NPN)
 
-![NAND2 CTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/ctl/NAND2.png)
+![NAND2 CTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/ctl/NAND2.png)
 
 ### CTL: XOR2
 
-![XOR2 CTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/ctl/XOR2.png)
+![XOR2 CTL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/ctl/XOR2.png)
 
 ### CDL: DFFR (8 núcleos toroidais + diodos 1N4148, sem transistores)
 
-![DFFR CDL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cdl/DFFR.png)
+![DFFR CDL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cdl/DFFR.png)
 
 ### CDL: AND2 (coincidência de corrente em 1 único núcleo + 2 diodos)
 
-![AND2 CDL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cdl/AND2.png)
+![AND2 CDL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cdl/AND2.png)
 
 ### CDL: NOR3 (inibição de fluxo em 1 único núcleo + 3 diodos)
 
-![NOR3 CDL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cdl/NOR3.png)
+![NOR3 CDL](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/cdl/NOR3.png)
 
 ### Válvulas (`tube`): DFFR (17 válvulas subminiatura JAN-6418)
 
-![DFFR tube](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/tube/DFFR.png)
+![DFFR tube](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/tube/DFFR.png)
 
 ### Válvulas (`tube`): NOR3 (3 válvulas JAN-6418 em paralelo)
 
-![NOR3 tube](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/tube/NOR3.png)
+![NOR3 tube](https://__GITHUB_RAW_VICTORGERIN_FR4LANE__/main/docs/cellsim/tube/NOR3.png)
 
 ## Limites
 

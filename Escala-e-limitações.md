@@ -24,5 +24,5 @@ O somador de 4 bits sai em poucos segundos; a ALU em RTL, com macros, em cerca d
 - **Fan-out:** só a família RTL tem modelo elétrico; nas outras vale o `max_fanout` de cada célula. As árvores de buffers são montadas antes do placement, pela ordem lógica das cargas (módulo e instância), não pela posição delas na placa.
 - **Macros:** só em placas de 4 camadas, e os pinos são escolhidos olhando só para dentro do macro.
 - **Tamanho:** placas com dezenas de milhares de componentes levam horas para rotear; o `--max-parts` (padrão 20 000) para o fluxo antes do placement acima disso.
-- **Editor:** o menu do fpedit lista só as famílias incluídas no pcbflow; uma família própria roda pela linha de comando.
+- **Editor:** o menu do fpedit lista só as famílias incluídas no fr4lane; uma família própria roda pela linha de comando.
 - **Conectores:** só barras de uma fileira (1xN, até 40 pinos), de 2,54 mm.

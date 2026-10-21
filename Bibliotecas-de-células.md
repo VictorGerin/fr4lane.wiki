@@ -1,7 +1,7 @@
 Cada família fica numa pasta, e cada célula numa subpasta com três arquivos:
 
 ```
-pcbflow/lib/                     (dentro do pacote)
+fr4lane/lib/                     (dentro do pacote)
   footprints.json              geometria dos footprints (compartilhada pelas famílias)
   cmos/                        CMOS estático, 2N7002 + BSS84 (SOT-23)
   rtl/                         RTL, BC548 (TO-92) + resistores de 1/4 W
@@ -27,7 +27,7 @@ Cada arquivo tem um papel, sem repetir informação dos outros:
   Q2 Y   b2 GND NPN
   .ends NOR2
   ```
-  São aceitos `M` (MOSFET: dreno gate fonte corpo modelo), `Q` (BJT: coletor base emissor modelo), `R`, `C`, `D` (diodo: anodo catodo modelo), `K` (relé SPDT: bobina+ bobina- comum NA NF modelo; convenção do pcbflow, com a bobina- no GND), `T` (núcleo toroidal de ferrite CTL/CDL: enrolamentos de entrada `w1` `w2`, inibição/bias `wb`, saída `s` e retorno `gnd`), `V` (válvula termiônica a vácuo: placa `p`, grade de controle `g` e catodo `k`) e `X` (instância de outro subcircuito). Flip-flops e buffers são montados com `X`, a partir das portas.
+  São aceitos `M` (MOSFET: dreno gate fonte corpo modelo), `Q` (BJT: coletor base emissor modelo), `R`, `C`, `D` (diodo: anodo catodo modelo), `K` (relé SPDT: bobina+ bobina- comum NA NF modelo; convenção do fr4lane, com a bobina- no GND), `T` (núcleo toroidal de ferrite CTL/CDL: enrolamentos de entrada `w1` `w2`, inibição/bias `wb`, saída `s` e retorno `gnd`), `V` (válvula termiônica a vácuo: placa `p`, grade de controle `g` e catodo `k`) e `X` (instância de outro subcircuito). Flip-flops e buffers são montados com `X`, a partir das portas.
 - **`.json`:** o que nem o `.lib` nem o `.sp` comportam. Por exemplo, `"layout": {"rows": [["RL","R1","R2"], ["Q1","Q2"]]}` arruma resistores numa fileira e transistores na outra dentro do bloco.
 - **`parts.json`:** liga o modelo do `.sp` ao componente físico, por exemplo `"NPN": BC548, footprint TO-92_Inline_Wide, pinos C=1 B=2 E=3`. Para trocar o transistor de uma família inteira, basta mudar este arquivo.
 - **`footprints.json`:** geometria neutra (pads, furos, courtyard). O `kicad.py` traduz para o formato do KiCad ao escrever a placa.
@@ -41,7 +41,7 @@ Cada saída aguenta um número finito de entradas. O fluxo controla isso em dois
 - **`max_fanout`** no `.json`: quantas entradas cada saída da célula pode alimentar (é a "faixa" da célula).
 - **Drive elétrico em pior caso**, para famílias que declaram `"electrical"` no `library.json` (hoje a RTL). Com a saída em 1, o pull-up (RL) alimenta as bases das cargas pelos resistores de base (RB). O `drive.py` calcula o nível alto com VDD mínimo, RL no máximo e RB no mínimo da tolerância, e confere se cada carga recebe corrente de base para saturar: `Ib ≥ folga · Ic / β mín.`. NPNs empilhados (NAND) entram com o Vce(sat) de cada um. β mín., Vbe e Vce(sat) ficam no NPN do `parts.json`; VDD, tolerância, folga e `voh_min` ficam em `"electrical"`. Nets internas das células também são conferidas: uma montagem subdimensionada é barrada antes da síntese.
 
-`python -m pcbflow.drive rtl` mostra a capacidade de cada saída (em cargas de `reference_load`, ex.: `INV.A`), o `max_fanout` e a corrente estática.
+`python -m fr4lane.drive rtl` mostra a capacidade de cada saída (em cargas de `reference_load`, ex.: `INV.A`), o `max_fanout` e a corrente estática.
 
 **Variantes.** Uma célula com `"variant_of": "<BASE>"` faz a mesma função da base com outra montagem, para outra faixa de fan-out. O Yosys só vê a base. Depois da síntese o fluxo troca cada instância pela variante **mais econômica** (menor corrente estática, depois menor área) em que todas as saídas passam nos dois critérios acima. Uma variante pode ter várias saídas no lugar de uma da base, cada uma com uma parte das cargas:
 
@@ -115,9 +115,9 @@ Na simulação de componentes, uma entrada de bloco que passa por contato de rel
 
 ## Criar uma família nova
 
-Copie uma das famílias de `pcbflow/lib/` para uma pasta sua (ex.: `minha_familia/`) e ajuste três coisas:
+Copie uma das famílias de `fr4lane/lib/` para uma pasta sua (ex.: `minha_familia/`) e ajuste três coisas:
 - o `parts.json`, com os componentes;
 - os `.sp`, com a montagem de cada célula;
 - os números do `.lib` (área, e no futuro tempos), se mudarem.
 
-Depois é só `pcbflow --lib minha_familia/ ...`: a verificação da etapa 0 diz o que estiver inconsistente e simula cada célula. A chave `"footprints"` do `library.json` aponta o arquivo de geometria, relativo à pasta da família: as famílias CMOS e RTL usam o `../footprints.json` compartilhado, e a de relés tem o seu (`"footprints": "footprints.json"`). Numa cópia fora do pacote, copie também o arquivo de footprints e ajuste essa chave. O roteador exige que o menor lado de cada pad seja ≥ 0,5 mm, o passo da grade.
+Depois é só `fr4lane --lib minha_familia/ ...`: a verificação da etapa 0 diz o que estiver inconsistente e simula cada célula. A chave `"footprints"` do `library.json` aponta o arquivo de geometria, relativo à pasta da família: as famílias CMOS e RTL usam o `../footprints.json` compartilhado, e a de relés tem o seu (`"footprints": "footprints.json"`). Numa cópia fora do pacote, copie também o arquivo de footprints e ajuste essa chave. O roteador exige que o menor lado de cada pad seja ≥ 0,5 mm, o passo da grade.
