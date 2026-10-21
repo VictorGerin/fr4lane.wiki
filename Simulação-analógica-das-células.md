@@ -5,6 +5,7 @@ Os netlists, os vetores de teste, os CSVs completos e os gráficos ficam no repo
 | Família | Células | Somador de 4 bits (`add4`) | Máquina de estados (`tanque`) | Material |
 |---|---|---|---|---|
 | RTL (BC548 + resistores) | 12 de 12 OK nos 4 cantos | 512 combinações OK; caminho crítico de 1,8 a 1,9 µs | 17 vetores OK nos 4 cantos; caminho crítico de 834 a 892 ns | [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl) |
+| DTL (diodos 1N4148 + BC548 + resistores) | 13 de 13 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 294 a 385 ns | [`docs/cellsim/dtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/dtl) |
 | CMOS (2N7002 + BSS84) | 11 de 11 OK nos 3 cantos | 512 combinações OK; caminho crítico de 223 a 791 ns | 17 vetores OK nos 3 cantos; caminho crítico de 104 a 350 ns | [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos) |
 | CTL (núcleos de ferrite + BC548) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 1,36 a 1,97 µs | [`docs/cellsim/ctl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/ctl) |
 | CDL (núcleos de ferrite + diodos 1N4148, sem transistores) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 542 a 585 ns | [`docs/cellsim/cdl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cdl) |
@@ -51,6 +52,13 @@ O modelo do BC548B é o da biblioteca `standard.bjt` do LTspice (Gummel-Poon, `m
 | lento | 4,75 V | 0 °C | +5 % | 110 | atrasos maiores |
 | rápido | 5,25 V | 70 °C | −5 % | 450 | saturação mais funda (o transistor demora mais para desligar) |
 | quente | 4,75 V | 70 °C | +5 % | 110 | Vbe baixo: menor margem do nível 0 |
+
+### DTL (Diode-Transistor Logic — diodos 1N4148 + BC548 + resistores)
+
+A família `dtl` combina o modelo SPICE do diodo rápido `1N4148` da Nexperia (`pcbflow/lib/dtl/spice/1N4148.lib`) com o modelo Gummel-Poon do `BC548B` (`pcbflow/lib/dtl/spice/BC548B.lib`), nos mesmos 4 cantos de processo, tensão e temperatura da RTL:
+
+- **Porta `NAND` DTL clássica (série 930 / IBM 1401):** as entradas ligam aos catodos dos diodos `D1`, `D2`, `D3` (cujo anodo comum `d1` vai ao `VDD` por `R1 = 4,7 kΩ`), seguidos de dois diodos de deslocamento de nível em série (`DS1` e `DS2`, que elevam o limiar de condução para $2 V_D + V_{BE} \approx 2{,}0\text{ V}$), um resistor de descarga rápida de base (`RB = 10 kΩ` ao `GND`) e **1 único transistor NPN `BC548`** (`RL = 1,5 kΩ`);
+- **Sem empilhamento de transistores:** diferentemente da RTL (que empilha 2 NPNs em série na `NAND2` e não suporta `NAND3`), na DTL tanto a `NAND2` quanto a `NAND3` usam apenas **1 transistor NPN**, mantendo $V_{\text{OL}} \approx 0{,}08\text{ V}$ e reduzindo pela metade o número de transistores em flip-flops (`DFF` e `DFFR` estilo 7474 usam apenas 6 NPNs).
 
 ### CMOS
 
@@ -112,6 +120,28 @@ As 12 células passam nos 4 cantos.
 - **O NAND2 tem pouca margem no canto lento.** Com as duas entradas em 1,5 V, β = 110 e 0 °C, os dois NPN empilhados não saturam bem e o 0 da saída fica em 0,59 V. A porta seguinte ainda entende 0, então é um aviso, não uma falha.
 - **O hold do DFF é menor que o clock → Q, mas com pouca folga.** O hold chega a 500 ns no canto lento, e o clock → Q mínimo é de 510 ns. A diferença de chegada do clock entre flip-flops vizinhos não pode passar de algumas centenas de ns.
 - **Um circuito RTL desse tipo roda na casa das centenas de kHz.** Cada célula aguenta 500 kHz, e o somador de 4 bits leva até 1,9 µs. É bem acima do que o computador do Ben Eater usa.
+
+### DTL (diodos 1N4148 + BC548)
+
+As 13 células passam nos 4 cantos (típico, lento, rápido e quente).
+
+| Célula | Atraso (típico) | Atraso (pior canto) |
+|---|---:|---:|
+| NAND3, NAND2, INV (1 NPN) | 109 a 112 ns | 155 ns (rápido) |
+| BUF, AND2 (2 NPNs) | 142 a 143 ns | 184 ns (rápido) |
+| XOR2 (4 NPNs) | 156 ns | 183 ns (rápido) |
+| NOR2, NOR3 (1 NPN) | 161 a 167 ns | 246 a 251 ns (rápido) |
+| OR2 (2 NPNs), DLAT (4 NPNs) | 236 a 243 ns | 261 a 277 ns (rápido) |
+| XNOR2 (5 NPNs) | 265 ns | 317 ns (rápido) |
+
+| Flip-flop | clock → Q | Menor período | Hold | Setup |
+|---|---|---|---|---|
+| DFF e DFFR (6 NPNs) | 115 a 188 ns | 500 ns (2 MHz) a 1 µs (rápido) | < 10 ns | 50 a 200 ns |
+
+**O que a simulação mostrou na DTL:**
+
+- **É ~3× mais rápida que a RTL usando o mesmo transistor BC548.** O resistor de pull-down de base (`RB = 10 kΩ`) escoa rapidamente a carga armazenada na junção base-emissor quando os diodos de entrada puxam o nó `d1` para baixo: a `NAND2` cai de 347 ns (RTL) para **112 ns** (DTL).
+- **Zero problema de hold nos flip-flops (< 10 ns em todos os cantos) e metade dos transistores.** Como a DTL permite `NAND3` de um único transistor, o `DFFR` usa a topologia clássica de 6 portas do 7474 (apenas 6 transistores NPN, contra 15 na RTL) e captura com `hold < 10 ns` e `clock → Q` de 115 a 188 ns.
 
 ### CMOS
 
@@ -234,6 +264,7 @@ Na simulação analógica com `--design tanque`, o `pcbflow-cellsim` sintetiza a
 | Família | Células / Componentes | Cantos | Caminho crítico (`clk` → `bomba` / `estado`) | Dados e Resumo |
 |---|---|---|---|---|
 | RTL | 21 células (2 `DFFR`, 11 `NAND2`, 4 `INV`, 2 `AND2`, 2 `NOR2`) / 177 componentes | 4 de 4 OK | 834 ns (típico) a 892 ns (quente) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/tanque.csv) |
+| DTL | 18 células (2 `BUF`, 2 `DFFR`, 4 `INV`, 2 `NAND2`, 5 `NAND3`, 1 `NOR2`, 2 `XOR2`) / 292 componentes (36 NPN, 147 diodos, 109 R) | 4 de 4 OK | 294 ns (lento) a 385 ns (rápido) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/dtl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/dtl/tanque.csv) |
 | CMOS | 21 células / 152 componentes | 3 de 3 OK | 104 ns (rápido) a 350 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/tanque.csv) |
 | CTL | 17 células (2 `DFFR`, 4 `INV`, 2 `NAND2`, 3 `NOR2`, 3 `NOR3`, 1 `OR2`, 2 `XOR2`) / 201 componentes | 4 de 4 OK | 1,36 µs (lento) a 1,97 µs (rápido) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/ctl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/ctl/tanque.csv) |
 | CDL | 15 células (1 `AND2`, 2 `DFFR`, 3 `INV`, 2 `NOR2`, 4 `NOR3`, 1 `OR2`, 2 `XNOR2`) / 201 componentes (33 núcleos, 69 diodos, 99 R) | 4 de 4 OK | 542 ns (rápido) a 585 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cdl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cdl/tanque.csv) |
@@ -242,6 +273,10 @@ Na simulação analógica com `--design tanque`, o `pcbflow-cellsim` sintetiza a
 ### Máquina de estados `tanque` — RTL
 
 ![tanque RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/tanque.png)
+
+### Máquina de estados `tanque` — DTL (diodos 1N4148 + BC548)
+
+![tanque DTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/dtl/tanque.png)
 
 ### Máquina de estados `tanque` — CMOS
 
@@ -259,7 +294,7 @@ Na simulação analógica com `--design tanque`, o `pcbflow-cellsim` sintetiza a
 
 ![tanque relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/tanque.png)
 
-### Placas geradas (`tanque` nas famílias RTL, CTL e CDL)
+### Placas geradas (`tanque` nas famílias RTL, DTL, CTL e CDL)
 
 O mesmo módulo [`tanque`](https://github.com/VictorGerin/pcbflow/tree/main/examples/tanque) passado ao `pcbflow --top tanque --lib rtl` gera uma placa de 131 × 103 mm em 4 camadas com 7 fileiras, 70 transistores BC548 e 107 resistores, 100 % roteada em 7 iterações e com 0 erros no DRC do KiCad:
 
@@ -269,6 +304,16 @@ O mesmo módulo [`tanque`](https://github.com/VictorGerin/pcbflow/tree/main/exam
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_top.jpg" alt="Vista superior da placa tanque_rtl" width="780">
+</p>
+
+Na família **DTL** (`pcbflow --top tanque --lib dtl`), usando diodos `1N4148` + transistores `BC548`, o controlador usa **apenas 36 transistores BC548** (metade dos 70 da RTL, graças às portas `NAND3` de 1 transistor e aos `DFFR` de 6 transistores), 147 diodos `1N4148` e 109 resistores numa placa de 171 × 131 mm em 4 camadas com 9 fileiras, 100 % roteada em 9 iterações (1 s) e com 0 erros no DRC do KiCad:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_dtl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família DTL" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_dtl_top.jpg" alt="Vista superior da placa tanque_dtl" width="780">
 </p>
 
 Na família **CTL** (`pcbflow --top tanque --lib ctl`), o controlador vira uma placa de 148 × 103 mm em 4 camadas com 7 fileiras, **47 núcleos toroidais de ferrite**, 38 transistores BC548 e 116 resistores, 100 % roteada em 9 iterações e com 0 erros no DRC do KiCad:
@@ -326,6 +371,14 @@ Nos flip-flops com clear, o fim do teste mostra que o clear é assíncrono e ven
 ### RTL: TBUF (driver de barramento, com a terminação)
 
 ![TBUF RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/TBUF.png)
+
+### DTL: DFFR (estilo 7474 com 2 NAND2 + 4 NAND3 = 6 NPNs)
+
+![DFFR DTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/dtl/DFFR.png)
+
+### DTL: NAND3 (3 diodos de entrada + 2 diodos de level-shift + 1 NPN)
+
+![NAND3 DTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/dtl/NAND3.png)
 
 ### CMOS: DFFR
 

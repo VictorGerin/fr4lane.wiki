@@ -60,3 +60,13 @@ E na família **CDL** (`pcbflow --top tanque --lib cdl`), **sem nenhum transisto
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_cdl_top.jpg" alt="Vista superior da placa tanque_cdl" width="780">
 </p>
+
+E na família **DTL** (`pcbflow --top tanque --lib dtl`), usando diodos `1N4148` + transistores NPN `BC548` (apenas **36 transistores BC548** — metade dos 70 da RTL —, 147 diodos `1N4148` e 109 resistores em 171 × 131 mm, 0 erros de DRC):
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_dtl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família DTL (36 BC548, 147 diodos 1N4148 e 109 resistores)" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_dtl_top.jpg" alt="Vista superior da placa tanque_dtl" width="780">
+</p>
