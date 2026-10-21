@@ -80,3 +80,23 @@ E na família de **válvulas termiônicas a vácuo** (`pcbflow --top tanque --li
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_tube_top.jpg" alt="Vista superior da placa tanque_tube" width="780">
 </p>
+
+E na família **CMOS discreta** (`pcbflow --top tanque --lib cmos`), usando 76 NMOS `2N7002` e 76 PMOS `BSS84` em encapsulamento SOT-23 (152 MOSFETs ao todo, zero resistores) em 115 × 74 mm, 5 fileiras e 0 erros de DRC:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_cmos_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CMOS discreta (76 2N7002 e 76 BSS84 em SOT-23)" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_cmos_top.jpg" alt="Vista superior da placa tanque_cmos" width="780">
+</p>
+
+E na família de **relés eletromecânicos** (`pcbflow --top tanque --lib relay`), usando 34 relés SPDT `Omron G5V-1` e 30 diodos de roda-livre `1N4148` em 140 × 100 mm, 5 fileiras e 0 erros de DRC:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_relay_3d.jpg" alt="Placa 3D da máquina de estados tanque na família de relés (34 relés SPDT Omron G5V-1 e 30 diodos 1N4148)" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_relay_top.jpg" alt="Vista superior da placa tanque_relay" width="780">
+</p>
