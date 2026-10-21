@@ -14,6 +14,7 @@ python -m pytest -k fpedit -x     # um grupo, parando no primeiro erro
 | `test_liberty.py` | expressões booleanas (operadores, precedência, `to_verilog`) e leitura de células, flip-flops e latches; o que o leitor recusa |
 | `test_floorplan.py` | formato do floorplan: o que é aceito e cada mensagem de recusa |
 | `test_library.py` | as três famílias: consistência `.sp` x `.lib` x `parts.json`, drive em pior caso, latches, `.lib` gerado; leitor SPICE; `cellcheck` de cada família e de montagens sabotadas de propósito (tem de acusar) |
+| `test_cellsim.py` | simulação analógica no ngspice (`pcbflow-cellsim`): modelos e cantos das famílias (`cmos`, `rtl`, `relay`), geração de subcircuitos SPICE, simulação de células e circuitos (`add4`, `tanque`), exportação de `.cir`, `.png` e `.csv` e detecção de montagens sabotadas |
 | `test_buffering.py` | buffers nas três famílias (o fan-out some e a simulação de componentes continua certa), `--no-buffer` só avisa, árvore de dois níveis, entradas do topo, e as cópias de um macro com os mesmos buffers (o mesmo molde) |
 | `test_check_cache_misc.py` | folgas, conectividade e keepouts numa placa feita à mão; cache do placement; valores SPICE, tempos, escopos |
 | `test_project.py` | `pcbflow.json`: fontes com exclusões, testbench e floorplan por top, procura nas pastas de cima, o que é recusado, e o fluxo pegando tudo do projeto (e `--no-tb`/`--no-floorplan`) |
@@ -23,7 +24,7 @@ python -m pytest -k fpedit -x     # um grupo, parando no primeiro erro
 | `test_fpedit.py` | validação do editor (capacidade, macros medidos e estimados, avisos), o comando que cada botão monta, uma execução de verdade pelo menu e o cancelamento dela (a árvore de processos termina), e a API HTTP com um servidor de verdade: salvar e conflito, Host não permitido, navegação presa ao projeto, execução só com valores conhecidos |
 | `test_fpedit_ui.py` | a página no Chrome (ou Chromium): macros do arquivo, marcar/desmarcar tipos, clicar e arrastar macros, área pequena e *Ajustar ao macro*, avisos, salvar, barra de progresso, conectores (arrastar, fixar, criar, editar a pinagem, mover com as setas) |
 
-Os testes são marcados por dependência (`pytest.ini`): `tools` (Yosys e Icarus), `slow` (fluxo completo), `kicad` (`kicad-cli`) e `ui` (Selenium e Chrome). O que não está instalado é pulado, com o motivo no resumo. Os projetos de teste ficam em `tests/data/` (`hier8.v`: somador de 8 bits feito de 2 `add4` de 4 `fa`; `latch_demo.v`; `fan40.v` e `fan2.v`: fan-out alto no clock, numa entrada e numa net interna), e cada rodada do fluxo vai para uma pasta temporária do pytest.
+Os testes são marcados por dependência (`pytest.ini`): `tools` (Yosys e Icarus), `spice` (ngspice), `slow` (fluxo completo), `kicad` (`kicad-cli`) e `ui` (Selenium e Chrome). O que não está instalado é pulado, com o motivo no resumo. Os projetos de teste ficam em `tests/data/` (`hier8.v`: somador de 8 bits feito de 2 `add4` de 4 `fa`; `latch_demo.v`; `fan40.v` e `fan2.v`: fan-out alto no clock, numa entrada e numa net interna), e cada rodada do fluxo vai para uma pasta temporária do pytest.
 
 ## Arquitetura do código
 
@@ -35,6 +36,7 @@ pcbflow/
   liberty.py      leitor de Liberty (.lib) e das expressões booleanas
   spice.py        leitor dos .subckt (.sp)
   cellcheck.py    simula cada montagem contra a função do .lib
+  cellsim.py      simulação analógica no ngspice (pcbflow-cellsim) de células e circuitos (--design)
   drive.py        drive elétrico em pior caso (níveis, corrente de base, capacidade de fan-out)
   synth.py        script e execução do Yosys (mapeamento por módulo, latches)
   netlist.py      netlist do Yosys -> células -> componentes; escreve o netlist de componentes
@@ -56,7 +58,8 @@ pcbflow/
   fpedit.py       editor de floorplan: servidor HTTP local e validação
   fpedit.html     a página do editor (sem dependências externas)
   lib/            famílias de células: cmos, rtl, relay e footprints.json
-examples/         counter4.v e o seu testbench; demo/: projeto com vários módulos, pcbflow.json e floorplan
+examples/         counter4.v; tanque/ (máquina de estados de bomba d'água); demo/ (vários módulos e floorplan); sap1/ (computador de 6 placas)
+docs/cellsim/     netlists (.cir), dados (.csv), gráficos (.png) e relatórios da simulação analógica (cmos, rtl, relay)
 tests/            suíte pytest (veja Testes)
 ```
 

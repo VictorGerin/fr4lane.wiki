@@ -16,13 +16,13 @@ Esta Wiki é o manual do pcbflow. A visão geral e a instalação rápida estão
 
 - [Instalação](Instalação): pré-requisitos, `pip install` e Docker.
 - [Uso](Uso): linha de comando, o `pcbflow.json` de um projeto, placement reaproveitado e roteamento retomável.
-- [Exemplo completo](Exemplo-completo): o `demo_top`, do floorplan à placa montada.
+- [Exemplo completo](Exemplo-completo): o `demo_top` e a máquina de estados `tanque`, do floorplan à placa montada.
 
 ## Manual
 
 - [Como funciona](Como-funciona): as seis etapas do fluxo, a simulação em nível de componente, o placement e o roteador.
 - [Bibliotecas de células](Bibliotecas-de-células): formato das famílias, fan-out (variantes e buffers), verificações, as famílias CMOS, RTL e de relés, latches e como criar uma família nova.
-- [Simulação analógica das células](Simulação-analógica-das-células): cada célula da família RTL no ngspice, com o modelo do BC548, nos cantos de pior caso; atrasos, flip-flops e os netlists para reproduzir.
+- [Simulação analógica das células](Simulação-analógica-das-células): cada célula das famílias RTL, CMOS e de relés no ngspice, nos cantos de pior caso, e circuitos inteiros (`add4` e a máquina de estados `tanque`) com netlists, CSVs e gráficos em [`docs/cellsim`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim).
 - [Saídas e KiCad](Saídas-e-KiCad): os arquivos de cada rodada e como revisar a placa no KiCad.
 - [Módulos e macros](Módulos-e-macros): a hierarquia do Verilog na placa e o fluxo hierárquico com macros.
 - [Floorplan](Floorplan): fences, regions, guides, keepouts, conectores de E/S e densidade.
