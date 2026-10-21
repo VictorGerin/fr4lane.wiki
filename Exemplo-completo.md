@@ -70,3 +70,13 @@ E na família **DTL** (`pcbflow --top tanque --lib dtl`), usando diodos `1N4148`
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_dtl_top.jpg" alt="Vista superior da placa tanque_dtl" width="780">
 </p>
+
+E na família de **válvulas termiônicas a vácuo** (`pcbflow --top tanque --lib tube`), usando 75 válvulas subminiatura Raytheon `JAN-6418` e 113 resistores (zero semicondutores!) em 172 × 125 mm, 8 fileiras e 0 erros de DRC:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_tube_3d.jpg" alt="Placa 3D da máquina de estados tanque na família de válvulas a vácuo (75 válvulas JAN-6418 e 113 resistores)" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_tube_top.jpg" alt="Vista superior da placa tanque_tube" width="780">
+</p>

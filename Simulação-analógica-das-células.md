@@ -9,6 +9,7 @@ Os netlists, os vetores de teste, os CSVs completos e os gráficos ficam no repo
 | CMOS (2N7002 + BSS84) | 11 de 11 OK nos 3 cantos | 512 combinações OK; caminho crítico de 223 a 791 ns | 17 vetores OK nos 3 cantos; caminho crítico de 104 a 350 ns | [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos) |
 | CTL (núcleos de ferrite + BC548) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 1,36 a 1,97 µs | [`docs/cellsim/ctl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/ctl) |
 | CDL (núcleos de ferrite + diodos 1N4148, sem transistores) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 542 a 585 ns | [`docs/cellsim/cdl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cdl) |
+| Válvulas termiônicas a vácuo (`JAN-6418` + resistores) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 1,62 a 1,76 µs | [`docs/cellsim/tube`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/tube) |
 | Relés (SPDT de 5 V) | 12 de 12 OK nos 4 cantos | 512 combinações OK nos 4 cantos; caminho crítico de 43 a 44,9 ms | 17 vetores OK nos 4 cantos; caminho crítico de 18,8 a 20,1 ms | [`docs/cellsim/relay`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/relay) |
 
 ## Como rodar
@@ -94,6 +95,13 @@ A família `cdl` modela o estágio magnético de amplificação toroidal (`pcbfl
 
 - **Isolamento unidirecional por diodos e lógica em um único núcleo:** cada entrada passa por um diodo `1N4148` em série que bloqueia correntes reversas entre entradas e enrolamentos. Isso permite construir em **um único núcleo toroidal** tanto a porta `OR2` (diodos somando corrente em `W1`), quanto a `INV`/`NOR2`/`NOR3` (polarização constante de `VDD` em `W1` via `RB=10 kΩ` e inibição magnética por diodos no enrolamento reverso `WB` via `R1=3,3 kΩ`), quanto a `AND2` (coincidência de corrente nas entradas `W1` e `W2` via `6,8 kΩ` contra polarização de inibição em `WB` via `10 kΩ`);
 - **Regeneração magnética:** quando a força magnetomotriz líquida supera o limiar coercivo ($I_c = 0{,}14\text{ mA} \pm 0{,}02\text{ mA}$ após $\tau_{\text{sw}} \approx 120\text{ ns}$), a saída `S` fornece $V_{\text{OH}} \approx 4{,}2\text{ V}$ sobre a carga resistiva `RL = 2,2 kΩ`; quando o núcleo é inibido/resetado, `RL` leva a saída a $0{,}00\text{ V}$.
+
+### Válvulas termiônicas a vácuo (`JAN-6418`)
+
+A família `tube` modela a válvula subminiatura Raytheon `JAN-6418` (`pcbflow/lib/tube/spice/JAN6418.lib`) em regime de chaveamento e carga espacial:
+
+- **Lei de Child-Langmuir (potência $3/2$):** a corrente eletrônica no vácuo entre catodo (`K`) e placa/anodo (`P`) segue $I_P \propto \max(0,\, V_{GK}\cdot k_\mu - V_{\text{corte}} + V_{PK}/\mu)^{3/2}$ com fator de amplificação $\mu = 25$, resistência de escoamento de grade (*grid-leak*) $R_{gk} = 220\text{ k}\Omega$ e condução de grade positiva no vácuo ($R_S = 150\text{ k}\Omega$);
+- **Capacitâncias intereletródicas da ficha técnica e efeito Miller:** inclui as três capacitâncias físicas entre os eletrodos ($C_{gk} = 2{,}8\text{ pF}$, $C_{pk} = 2{,}0\text{ pF}$ e a capacitância Miller placa-grade $C_{gp} = 2{,}2\text{ pF}$), além da variação da perveância/emissão catódica nos cantos (`kgm = 0,8` no canto lento simulando queda de emissão do filamento, e `kgm = 1,25` no canto rápido).
 
 ## Resultados
 
@@ -231,6 +239,28 @@ As 12 células passam nos 4 cantos (típico, lento, rápido e quente).
 - **Sem o armazenamento de carga de saturação de um BJT, a comutação depende apenas do domínio magnético e da recuperação reversa de 3,5 ns do 1N4148.** Por isso, as portas de um único núcleo (`AND2`, `INV`, `NOR2`, `NOR3`, `OR2`) comutam em 63 a 193 ns e os flip-flops operam até 1 MHz (período de 1 µs) nos 4 cantos.
 - **Compacidade magnética:** como a `OR2`, a `AND2` e a `NOR3` usam apenas 1 núcleo cada (com isolamento pelos diodos `1N4148`), a porta `XNOR2` inteira usa apenas 3 núcleos (`AND2 + NOR2 + OR2`) e o `DFFR` usa 8 núcleos.
 
+### Válvulas termiônicas a vácuo (`JAN-6418`)
+
+As 12 células passam nos 4 cantos (típico, lento, rápido e quente).
+
+| Célula | Atraso (típico) | Atraso (pior canto) |
+|---|---:|---:|
+| NAND2 (2 válvulas em série) | 251 ns | 269 ns (quente) |
+| INV (1 válvula) | 367 ns | 371 ns (rápido) |
+| NOR2, NOR3 (2 e 3 válvulas em paralelo) | 390 a 401 ns | 396 a 408 ns (rápido) |
+| AND2, BUF, OR2 | 582 a 631 ns | 611 a 638 ns (lento) |
+| XNOR2, XOR2 (8 válvulas) | 745 a 772 ns | 777 a 817 ns (lento) |
+| DLAT (D → Q, 9 válvulas) | 1,08 µs | 1,11 µs (lento) |
+
+| Flip-flop | clock → Q | Menor período | Hold | Setup |
+|---|---|---|---|---|
+| DFF (14 válvulas) e DFFR (17 válvulas) | 699 ns a 1,14 µs | 5 µs (200 kHz) | 100 a 200 ns | < 10 ns |
+
+**O que a simulação mostrou nas válvulas termiônicas:**
+
+- **O efeito Miller ($C_{gp} = 2{,}2\text{ pF}$) e o resistor de placa (`RL = 10 kΩ`) definem a velocidade na casa de centenas de nanossegundos.** Assim como nos computadores valvulados de 1ª geração (IBM 604 / 701, que operavam de 50 a 200 kHz), as capacitâncias intereletródicas somadas às 4 cargas de grade (`47 kΩ`) levam um inversor a ~367 ns e permitem que os flip-flops `DFF`/`DFFR` rodem com folga a **200 kHz** (período de 5 µs).
+- **Insensibilidade à temperatura ambiente, mas sensível à emissão do filamento (`kgm`).** Ao contrário dos semicondutores (cujo $\beta$ e $V_{BE}$ variam fortemente entre 0 °C e 70 °C), no vácuo o atraso varia menos de 8 % entre os cantos, dependendo principalmente da perveância catódica (`kgm`).
+
 ## Circuito combinacional inteiro: somador de 4 bits (`add4`)
 
 O `add4` do exemplo [`demo_top`](Exemplo-completo) (4 somadores completos em cascata) passa pelo pcbflow como qualquer projeto. Depois, as 512 combinações de `a`, `b` e `ci` rodam no ngspice com o netlist inteiro (36 células: 204 componentes na RTL e 144 na CMOS; 20 células e 80 componentes nos relés), em lotes (64 vetores, 8 nos relés), e os resultados completos saem em `add4.csv`.
@@ -268,6 +298,7 @@ Na simulação analógica com `--design tanque`, o `pcbflow-cellsim` sintetiza a
 | CMOS | 21 células / 152 componentes | 3 de 3 OK | 104 ns (rápido) a 350 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/tanque.csv) |
 | CTL | 17 células (2 `DFFR`, 4 `INV`, 2 `NAND2`, 3 `NOR2`, 3 `NOR3`, 1 `OR2`, 2 `XOR2`) / 201 componentes | 4 de 4 OK | 1,36 µs (lento) a 1,97 µs (rápido) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/ctl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/ctl/tanque.csv) |
 | CDL | 15 células (1 `AND2`, 2 `DFFR`, 3 `INV`, 2 `NOR2`, 4 `NOR3`, 1 `OR2`, 2 `XNOR2`) / 201 componentes (33 núcleos, 69 diodos, 99 R) | 4 de 4 OK | 542 ns (rápido) a 585 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cdl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cdl/tanque.csv) |
+| Válvulas (`tube`) | 19 células (2 `DFFR`, 4 `INV`, 4 `NAND2`, 3 `NOR2`, 3 `NOR3`, 2 `OR2`, 1 `XOR2`) / 188 componentes (75 válvulas `JAN-6418`, 113 R) | 4 de 4 OK | 1,62 µs (rápido) a 1,76 µs (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/tube/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/tube/tanque.csv) |
 | Relés | 15 células / 64 componentes | 4 de 4 OK | 18,8 ms (rápido) a 20,1 ms (quente) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/relay/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/relay/tanque.csv) |
 
 ### Máquina de estados `tanque` — RTL
@@ -289,6 +320,10 @@ Na simulação analógica com `--design tanque`, o `pcbflow-cellsim` sintetiza a
 ### Máquina de estados `tanque` — CDL (núcleos de ferrite + diodos 1N4148, sem transistores)
 
 ![tanque CDL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cdl/tanque.png)
+
+### Máquina de estados `tanque` — Válvulas Termiônicas a Vácuo (`JAN-6418`)
+
+![tanque tube](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/tube/tanque.png)
 
 ### Máquina de estados `tanque` — Relés
 
@@ -334,6 +369,16 @@ E na família **CDL** (`pcbflow --top tanque --lib cdl`), **sem nenhum transisto
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_cdl_top.jpg" alt="Vista superior da placa tanque_cdl" width="780">
+</p>
+
+E na família de **válvulas termiônicas a vácuo** (`pcbflow --top tanque --lib tube`), **sem nenhum semicondutor**, o controlador vira uma placa de 172 × 125 mm em 4 camadas com 8 fileiras, **75 válvulas subminiatura a vácuo Raytheon `JAN-6418`** e 113 resistores, 100 % roteada em 7 iterações (2 s) e com 0 erros no DRC do KiCad:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_tube_3d.jpg" alt="Placa 3D da máquina de estados tanque na família de válvulas a vácuo" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_tube_top.jpg" alt="Vista superior da placa tanque_tube" width="780">
 </p>
 
 ## Reproduzir
@@ -427,6 +472,14 @@ Nos flip-flops com clear, o fim do teste mostra que o clear é assíncrono e ven
 ### CDL: NOR3 (inibição de fluxo em 1 único núcleo + 3 diodos)
 
 ![NOR3 CDL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cdl/NOR3.png)
+
+### Válvulas (`tube`): DFFR (17 válvulas subminiatura JAN-6418)
+
+![DFFR tube](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/tube/DFFR.png)
+
+### Válvulas (`tube`): NOR3 (3 válvulas JAN-6418 em paralelo)
+
+![NOR3 tube](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/tube/NOR3.png)
 
 ## Limites
 
