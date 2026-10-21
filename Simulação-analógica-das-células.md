@@ -1,32 +1,44 @@
-A verificação de cada rodada (o [cellcheck](Bibliotecas-de-células#verificações-automáticas-da-biblioteca)) simula as montagens das células com **chaves ideais**: o transistor vira uma chave e toda saída tem o mesmo atraso. Isso prova que as ligações e a função de cada `.sp` estão certas, mas não diz nada sobre tempo, níveis de tensão ou corridas internas. O `pcbflow-cellsim` fecha essa lacuna: simula cada célula no **ngspice**, como circuito de verdade, com o modelo SPICE do transistor e nos cantos de pior caso da família.
+A verificação de cada rodada (o [cellcheck](Bibliotecas-de-células#verificações-automáticas-da-biblioteca)) simula as montagens das células com **chaves ideais**: o transistor (ou o relé) vira uma chave e toda saída tem o mesmo atraso. Isso prova que as ligações e a função de cada `.sp` estão certas, mas não diz nada sobre tempo, níveis de tensão ou corridas internas. O `pcbflow-cellsim` fecha essa lacuna: simula cada célula, e circuitos inteiros, no **ngspice**, como circuito de verdade, com o modelo SPICE dos componentes e nos cantos de pior caso de cada família.
 
-Hoje só a família RTL (BC548 + resistores) tem modelos SPICE. Os netlists, os vetores de teste e os gráficos de cada célula ficam no repositório, em [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl), para qualquer pessoa repetir a simulação sem o pcbflow.
+Os netlists, os vetores de teste e os gráficos ficam no repositório, em [`docs/cellsim`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim), para qualquer pessoa repetir a simulação sem o pcbflow.
+
+| Família | Células | Somador de 4 bits | Material |
+|---|---|---|---|
+| RTL (BC548 + resistores) | 12 de 12 OK nos 4 cantos | 512 combinações OK; caminho crítico de 1,8 a 1,9 µs | [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl) |
+| CMOS (2N7002 + BSS84) | 11 de 11 OK nos 3 cantos | 512 combinações OK; caminho crítico de 223 a 788 ns | [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos) |
+| Relés (SPDT de 5 V) | em andamento (veja [Relés](#relés)) | em andamento | — |
 
 ## Como rodar
 
 ```sh
 # Windows (MSYS2): pacman -S mingw-w64-ucrt-x86_64-ngspice     Debian/Ubuntu: sudo apt install ngspice
-pcbflow-cellsim --lib rtl                               # todas as células, nos 4 cantos
-pcbflow-cellsim --lib rtl --cells DFF NAND2             # só algumas
-pcbflow-cellsim --lib rtl --export docs/cellsim/rtl     # também grava netlists, gráficos e README
+pcbflow-cellsim --lib rtl                                          # todas as células, em todos os cantos
+pcbflow-cellsim --lib cmos --cells DFF NAND2                       # só algumas
+pcbflow-cellsim --lib rtl --export docs/cellsim/rtl                # também grava netlists, gráficos e README
+pcbflow-cellsim --lib cmos --design add4 --src examples/demo/demo_top.v   # um circuito inteiro
 ```
 
 O relatório sai em `build/cellsim/<família>/report.md`. O ngspice é procurado no PATH, na instalação do MSYS2 ou em `PCBFLOW_NGSPICE`.
 
 ## O que é simulado
 
-| Tipo de célula | Teste |
+| Teste | O que faz |
 |---|---|
 | Combinacional | Todas as combinações de entrada. Confere o nível da saída e o que a porta seguinte entende dele, e mede o atraso. |
 | Flip-flop | Uma sequência de dados nas bordas do clock e o clear assíncrono. Mede clock → Q, o menor período que funciona, o hold e o setup. |
 | Latch | Transparente com o enable ligado e travado com ele desligado. Mede D → Q. |
+| Circuito (`--design`) | O Verilog passa pelo pcbflow (síntese, sizing e buffers) e cada célula vira uma instância no ngspice. Todas as combinações das entradas, conferidas contra a lógica do netlist, e o caminho crítico com as cargas reais entre as portas. |
 
 Duas escolhas tornam o teste mais duro que o uso normal:
 
-- **As entradas chegam no nível de pior caso:** o alto é o `voh_min` da família (1,5 V) e o baixo é 2 Vce(sat) (0,4 V), não 5 V e 0 V.
-- **Cada saída leva o fan-out máximo:** o `max_fanout` da célula, limitado ao que o [drive em pior caso](Bibliotecas-de-células#fan-out-drive-em-pior-caso-variantes-e-buffers) aguenta, em cargas de referência (`INV.A`).
+- **As entradas chegam no nível de pior caso:** na RTL, 1,5 V e 0,4 V; na CMOS, 90 % e 10 % do VDD.
+- **Cada saída de célula leva o fan-out máximo,** em cargas de referência (a entrada de um inversor).
 
-### Modelo e cantos
+## Modelos e cantos
+
+Cada família declara em `"spice"` no `library.json` os modelos, os cantos, os níveis lógicos e a escala de tempo dos testes.
+
+### RTL
 
 O modelo do BC548B é o da biblioteca `standard.bjt` do LTspice (Gummel-Poon, `mfg=Fairchild`), em `pcbflow/lib/rtl/spice/BC548B.lib`. Ele é da faixa B (β = 250). A família é dimensionada com β mínimo de 110, para aceitar qualquer BC548, e os cantos trocam o β:
 
@@ -37,9 +49,29 @@ O modelo do BC548B é o da biblioteca `standard.bjt` do LTspice (Gummel-Poon, `m
 | rápido | 5,25 V | 70 °C | −5 % | 450 | saturação mais funda (o transistor demora mais para desligar) |
 | quente | 4,75 V | 70 °C | +5 % | 110 | Vbe baixo: menor margem do nível 0 |
 
-Os cantos ficam em `"spice"` no `library.json` da família: VDD, temperatura, escala dos resistores (`pull_up` para os ligados ao VDD, `base` para os outros) e parâmetros do modelo.
+### CMOS
 
-## Resultados da família RTL
+O 2N7002 e o BSS84 vêm da lista de modelos de MOSFETs da Diodes Incorporated (nível 1, L = W = 100 µm), em `pcbflow/lib/cmos/spice/`. Os cantos levam o limiar de cada transistor aos extremos da faixa da ficha (2N7002 de 1,0 a 2,5 V; BSS84 de −0,8 a −2,0 V):
+
+| Canto | VDD | Temperatura | Limiar 2N7002 / BSS84 |
+|---|---:|---:|---|
+| típico | 5,00 V | 27 °C | 2,5 V / −1,6 V (o do modelo) |
+| lento | 4,75 V | 70 °C | 2,5 V / −2,0 V |
+| rápido | 5,25 V | 0 °C | 1,0 V / −0,8 V |
+
+### Relés
+
+Um relé é mecânico e não tem modelo SPICE de fabricante. O pcbflow usa um modelo comportamental a partir da ficha do Omron G5V-1, um relé SPDT de sinal com bobina de 30 mA, como o da família, sempre do lado do pior caso:
+
+- **Bobina:** 167 Ω, com a escala dela por canto (tolerância de ±10 % e +0,39 %/°C do cobre);
+- **Atraca e solta pela corrente:** atraca com 24 mA (80 % da tensão nominal, o máximo da ficha) e solta abaixo de 3 mA (10 %, o mínimo);
+- **Tempo e contato:** os contatos mudam 5 ms depois (o tempo máximo de operação e de liberação) e fecham com 0,1 Ω.
+
+O diodo de supressão é o 1N4148 da Nexperia.
+
+## Resultados
+
+### RTL
 
 As 12 células passam nos 4 cantos.
 
@@ -56,18 +88,67 @@ As 12 células passam nos 4 cantos.
 |---|---|---|---|---|
 | DFF e DFFR | 510 a 681 ns | 2 µs (500 kHz) | até 300 a 500 ns (lento) | < 10 ns |
 
-A tabela completa, por canto, está em [resultados.md](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/resultados.md).
-
-**O que a simulação mostrou:**
+**O que a simulação mostrou na RTL:**
 
 - **O DFFR tinha um nó que, para o SPICE, era outro.** O reset (`R`) e o reset invertido (`r`) diferiam só na caixa. Para o pcbflow são nós diferentes, e as placas estavam certas. Mas o SPICE não diferencia maiúsculas, e num simulador o inversor do reset ficava com a entrada ligada na saída. O nó virou `rn`, e a biblioteca agora recusa nós que só diferem na caixa.
-- **O NAND2 tem pouca margem no canto lento.** Com as duas entradas em 1,5 V, β = 110 e 0 °C, os dois NPN empilhados não saturam bem e o 0 da saída fica em 0,59 V. A porta seguinte ainda entende 0 (a carga fica em 4,74 V), então é um aviso, não uma falha.
-- **O hold do DFF é menor que o clock → Q.** O hold chega a 500 ns no canto lento, e o clock → Q mínimo é de 510 ns. Um flip-flop ligado direto em outro funciona, mas a folga é pequena. A diferença de chegada do clock entre os flip-flops (por exemplo, por buffers diferentes em placas diferentes de uma pilha) não pode passar de umas centenas de ns.
-- **Um circuito RTL desse tipo roda na casa das centenas de kHz.** Cada célula sozinha aguenta um clock de 500 kHz, e uma ALU com dezenas de portas em série fica mais lenta. É bem acima do que o computador do Ben Eater usa (de alguns Hz a alguns kHz).
+- **O NAND2 tem pouca margem no canto lento.** Com as duas entradas em 1,5 V, β = 110 e 0 °C, os dois NPN empilhados não saturam bem e o 0 da saída fica em 0,59 V. A porta seguinte ainda entende 0, então é um aviso, não uma falha.
+- **O hold do DFF é menor que o clock → Q, mas com pouca folga.** O hold chega a 500 ns no canto lento, e o clock → Q mínimo é de 510 ns. A diferença de chegada do clock entre flip-flops vizinhos não pode passar de algumas centenas de ns.
+- **Um circuito RTL desse tipo roda na casa das centenas de kHz.** Cada célula aguenta 500 kHz, e o somador de 4 bits leva até 1,9 µs. É bem acima do que o computador do Ben Eater usa.
 
-## Reproduzir uma célula
+### CMOS
 
-Cada `<CÉLULA>.cir` em [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl) é um netlist do ngspice completo: o modelo do transistor, os subcircuitos da célula e das cargas, as fontes com os vetores de teste e as medidas. O cabeçalho explica cada vetor e o valor esperado da medida:
+As 11 células passam nos 3 cantos.
+
+| Célula | Atraso (típico) | Atraso (lento) |
+|---|---:|---:|
+| NAND2 | 61 ns | 73 ns |
+| INV, OAI21 | 81 ns | 137 ns |
+| NAND3, BUF | 74 a 94 ns | 113 ns |
+| DLAT (D → Q) | 128 ns | 190 ns |
+| AOI21, NOR2 | 180 a 184 ns | 302 a 308 ns |
+| NOR3 | 308 ns | 518 ns |
+
+| Flip-flop | clock → Q | Menor período | Hold | Setup |
+|---|---|---|---|---|
+| DFF e DFFR | 29 a 158 ns | 200 ns (rápido) a 500 ns (lento) | < 0,5 ns | até 50 a 100 ns (lento) |
+
+**O que a simulação mostrou na CMOS:**
+
+- **As portas NOR são as mais lentas.** Os BSS84 (canal P) em série têm bem mais resistência que os 2N7002, e o NOR3 empilha três deles: chega a 518 ns no canto lento, sete vezes o NAND2.
+- **O flip-flop não tem problema de hold.** O dado pode mudar logo depois da borda; o cuidado é o setup, de até 100 ns no canto lento.
+- **É de 3 a 4 vezes mais rápida que a RTL.** O somador de 4 bits leva de 223 a 788 ns.
+
+### Relés
+
+Em andamento. O que já se sabe:
+
+- **Os combinacionais funcionam** nos cantos típico, lento e rápido.
+- **No canto quente, o relé não atraca.** Com VDD a 4,75 V e a bobina 10 % acima do nominal e aquecida a 50 °C, ela tem uns 203 Ω e recebe 23,4 mA, abaixo dos 24 mA que a ficha garante para atracar. É um limite real da família: com 5 % de tolerância no VDD, o relé fica sem folga quando esquenta. Os remédios são VDD de pelo menos 5,0 V ou um relé que atraque com menos tensão.
+
+Os flip-flops e o somador ainda estão sendo simulados. Esta página será atualizada com os resultados e os gráficos.
+
+## Circuito inteiro: somador de 4 bits
+
+O `add4` do exemplo [`demo_top`](Exemplo-completo) (4 somadores completos em cascata) passa pelo pcbflow como qualquer projeto. Depois, as 512 combinações de `a`, `b` e `ci` rodam no ngspice com o netlist inteiro (36 células: 204 componentes na RTL, 144 na CMOS), em lotes de 64 vetores.
+
+| Família | Cantos | Caminho crítico |
+|---|---|---|
+| RTL | 4 de 4 OK | 1,8 µs (típico) a 1,9 µs |
+| CMOS | 3 de 3 OK | 223 ns (rápido) a 788 ns (lento) |
+
+O pior caso é sempre um bit alto da soma (`s[3]`), quando o carry atravessa os quatro somadores. Nos gráficos aparecem também os **glitches** da propagação do carry: pontas curtas nas saídas quando várias entradas mudam ao mesmo tempo. É o comportamento real do circuito, e o motivo de só se ler a saída depois do caminho crítico.
+
+### RTL (os primeiros 32 vetores)
+
+![add4 RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/add4.png)
+
+### CMOS (os primeiros 32 vetores)
+
+![add4 CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/add4.png)
+
+## Reproduzir
+
+Cada `<CÉLULA>.cir` (e o `add4.cir`) em `docs/cellsim/<família>` é um netlist do ngspice completo: os modelos dos componentes, os subcircuitos das células e das cargas, as fontes com os vetores de teste e as medidas. O cabeçalho explica cada vetor e o valor esperado da medida:
 
 ```
 * vetores de teste (medida: valor esperado):
@@ -81,41 +162,40 @@ Cada `<CÉLULA>.cir` em [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbf
 ngspice -b NAND2.cir      # imprime as medidas (s_Y_0 = 3.1, ...) e grava NAND2.dat com as formas de onda
 ```
 
-Os netlists publicados são o teste funcional no canto típico. Os outros cantos e as varreduras de período, hold e setup saem do `pcbflow-cellsim`.
+Os netlists publicados são o teste funcional no canto típico; o do somador tem os primeiros 64 vetores. Os outros cantos e as varreduras de período, hold e setup saem do `pcbflow-cellsim`.
 
 ## Formas de onda (canto típico)
 
-Saídas em vermelho, com as faixas de 0 (≤ 0,5 V) e 1 (≥ 1,5 V) tracejadas.
+Saídas em vermelho, com as faixas de 0 e 1 tracejadas. Todas as células estão nos READMEs de [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl) e [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos).
 
-### DFF
+### RTL: DFFR (com o clear assíncrono no fim)
 
-![DFF](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/DFF.png)
+![DFFR RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/DFFR.png)
 
-### DFFR (com o clear assíncrono no fim)
+### RTL: NAND2
 
-![DFFR](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/DFFR.png)
+![NAND2 RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/NAND2.png)
 
-### DLAT
+### RTL: TBUF (driver de barramento, com a terminação)
 
-![DLAT](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/DLAT.png)
+![TBUF RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/TBUF.png)
 
-### NAND2
+### CMOS: DFFR
 
-![NAND2](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/NAND2.png)
+![DFFR CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/DFFR.png)
 
-### NOR2
+### CMOS: NOR3 (a mais lenta)
 
-![NOR2](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/NOR2.png)
+![NOR3 CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/NOR3.png)
 
-### TBUF (driver de barramento, com a terminação)
+### CMOS: AOI21
 
-![TBUF](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/TBUF.png)
-
-As outras células (INV, NOR3, BUF, AND2, AND2_X2, PULLUP) estão no [README da pasta](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl).
+![AOI21 CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/AOI21.png)
 
 ## Limites
 
-- **Modelo de faixa B, com β trocado nos cantos.** O resto do modelo é o mesmo em todos os cantos. Outro fabricante de BC548 pode ter capacitâncias e tempos de armazenamento diferentes.
+- **Modelos com variação simplificada.** Os cantos mudam o β (RTL), o limiar (CMOS) ou a bobina (relés); o resto do modelo é o mesmo. Outro fabricante pode ter capacitâncias e tempos diferentes.
+- **Relé comportamental.** Os números vêm da ficha; a indutância da bobina e o intervalo em que os dois contatos ficam abertos não entram.
 - **Sem parasitas da placa.** As trilhas e a capacitância entre elas ficam de fora; a carga é só a das entradas das portas.
 - **Hold e setup em grade.** A varredura usa uma grade de tempos, e o resultado é um intervalo.
-- **A prova final é física.** Montar uma célula com BC548 de verdade e comparar com estas formas de onda.
+- **A prova final é física.** Montar uma célula de verdade e comparar com estas formas de onda.
