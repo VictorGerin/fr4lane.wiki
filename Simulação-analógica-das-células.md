@@ -1,12 +1,12 @@
 A verificação de cada rodada (o [cellcheck](Bibliotecas-de-células#verificações-automáticas-da-biblioteca)) simula as montagens das células com **chaves ideais**: o transistor (ou o relé) vira uma chave e toda saída tem o mesmo atraso. Isso prova que as ligações e a função de cada `.sp` estão certas, mas não diz nada sobre tempo, níveis de tensão ou corridas internas. O `pcbflow-cellsim` fecha essa lacuna: simula cada célula, e circuitos inteiros, no **ngspice**, como circuito de verdade, com o modelo SPICE dos componentes e nos cantos de pior caso de cada família.
 
-Os netlists, os vetores de teste e os gráficos ficam no repositório, em [`docs/cellsim`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim), para qualquer pessoa repetir a simulação sem o pcbflow.
+Os netlists, os vetores de teste, os CSVs completos e os gráficos ficam no repositório, em [`docs/cellsim`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim), para qualquer pessoa repetir a simulação sem o pcbflow.
 
-| Família | Células | Somador de 4 bits | Material |
-|---|---|---|---|
-| RTL (BC548 + resistores) | 12 de 12 OK nos 4 cantos | 512 combinações OK; caminho crítico de 1,8 a 1,9 µs | [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl) |
-| CMOS (2N7002 + BSS84) | 11 de 11 OK nos 3 cantos | 512 combinações OK; caminho crítico de 223 a 788 ns | [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos) |
-| Relés (SPDT de 5 V) | 12 de 12 OK nos cantos típico, lento e rápido; todas falham no quente | nenhuma saída errada nos vetores medidos; caminho crítico de 40 a 45 ms | [`docs/cellsim/relay`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/relay) |
+| Família | Células | Somador de 4 bits (`add4`) | Máquina de estados (`tanque`) | Material |
+|---|---|---|---|---|
+| RTL (BC548 + resistores) | 12 de 12 OK nos 4 cantos | 512 combinações OK; caminho crítico de 1,8 a 1,9 µs | 17 vetores OK nos 4 cantos; caminho crítico de 834 a 892 ns | [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl) |
+| CMOS (2N7002 + BSS84) | 11 de 11 OK nos 3 cantos | 512 combinações OK; caminho crítico de 223 a 791 ns | 17 vetores OK nos 3 cantos; caminho crítico de 104 a 350 ns | [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos) |
+| Relés (SPDT de 5 V) | 12 de 12 OK nos 4 cantos | 512 combinações OK nos 4 cantos; caminho crítico de 43 a 44,9 ms | 17 vetores OK nos 4 cantos; caminho crítico de 18,8 a 20,1 ms | [`docs/cellsim/relay`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/relay) |
 
 ## Como rodar
 
@@ -15,10 +15,11 @@ Os netlists, os vetores de teste e os gráficos ficam no repositório, em [`docs
 pcbflow-cellsim --lib rtl                                          # todas as células, em todos os cantos
 pcbflow-cellsim --lib cmos --cells DFF NAND2                       # só algumas
 pcbflow-cellsim --lib rtl --export docs/cellsim/rtl                # também grava netlists, gráficos e README
-pcbflow-cellsim --lib cmos --design add4 --src examples/demo/demo_top.v   # um circuito inteiro
+pcbflow-cellsim --lib cmos --design add4 --src examples/demo/demo_top.v --shuffle   # um circuito combinacional
+pcbflow-cellsim --lib rtl --design tanque --src examples/tanque/tanque.v            # uma máquina de estados
 ```
 
-O relatório sai em `build/cellsim/<família>/report.md`. O ngspice é procurado no PATH, na instalação do MSYS2 ou em `PCBFLOW_NGSPICE`.
+O relatório sai em `build/cellsim/<família>/report.md` (e, com `--export` ou `--csv`, os dados de todos os vetores e cantos saem em `<circuito>.csv`). O ngspice é procurado no PATH, na instalação do MSYS2 ou em `PCBFLOW_NGSPICE`.
 
 ## O que é simulado
 
@@ -27,7 +28,7 @@ O relatório sai em `build/cellsim/<família>/report.md`. O ngspice é procurado
 | Combinacional | Todas as combinações de entrada. Confere o nível da saída e o que a porta seguinte entende dele, e mede o atraso. |
 | Flip-flop | Uma sequência de dados nas bordas do clock e o clear assíncrono. Mede clock → Q, o menor período que funciona, o hold e o setup. |
 | Latch | Transparente com o enable ligado e travado com ele desligado. Mede D → Q. |
-| Circuito (`--design`) | O Verilog passa pelo pcbflow (síntese, sizing e buffers) e cada célula vira uma instância no ngspice. Todas as combinações das entradas, conferidas contra a lógica do netlist, e o caminho crítico com as cargas reais entre as portas. |
+| Circuito (`--design`) | O Verilog passa pelo pcbflow (síntese, sizing e buffers) e cada célula vira uma instância no ngspice. Suporta circuitos combinacionais e sequenciais (máquinas de estados, contadores, registradores), conferindo cada vetor contra a lógica do netlist e medindo o caminho crítico com as cargas reais entre as portas. |
 
 Duas escolhas tornam o teste mais duro que o uso normal:
 
@@ -63,9 +64,9 @@ O 2N7002 e o BSS84 vêm da lista de modelos de MOSFETs da Diodes Incorporated (n
 
 Um relé é mecânico e não tem modelo SPICE de fabricante. O pcbflow usa um modelo comportamental a partir da ficha do Omron G5V-1, um relé SPDT de sinal com bobina de 30 mA, como o da família, sempre do lado do pior caso:
 
-- **Bobina:** 167 Ω, com a escala dela por canto (tolerância de ±10 % e +0,39 %/°C do cobre);
-- **Atraca e solta pela corrente:** atraca com 24 mA (80 % da tensão nominal, o máximo da ficha) e solta abaixo de 3 mA (10 %, o mínimo);
-- **Tempo e contato:** os contatos mudam 5 ms depois (o tempo máximo de operação e de liberação) e fecham com 0,1 Ω.
+- **Bobina:** 167 Ω, com a escala dela por canto (tolerância de ±10 % e +0,39 %/°C do cobre) e constante de tempo magnética/mecânica (RC de 0,4 ms);
+- **Atraca e solta pela corrente:** atraca com 21,8 mA (80 % da tensão nominal no limite superior de +10 % da bobina: 4 V / 183,7 Ω) e solta abaixo de 2,7 mA (10 %, o mínimo);
+- **Tempo, contato e bounce:** os contatos mudam ~5 ms depois (o tempo máximo de operação e de liberação), fecham com 0,1 Ω e apresentam repique mecânico aleatório (*contact bounce* de ~0,4 a 0,8 ms sorteado por instância via `unif`).
 
 O diodo de supressão é o 1N4148 da Nexperia.
 
@@ -116,56 +117,78 @@ As 11 células passam nos 3 cantos.
 
 - **As portas NOR são as mais lentas.** Os BSS84 (canal P) em série têm bem mais resistência que os 2N7002, e o NOR3 empilha três deles: chega a 518 ns no canto lento, sete vezes o NAND2.
 - **O flip-flop não tem problema de hold.** O dado pode mudar logo depois da borda; o cuidado é o setup, de até 100 ns no canto lento.
-- **É de 3 a 4 vezes mais rápida que a RTL.** O somador de 4 bits leva de 223 a 788 ns.
+- **É de 3 a 4 vezes mais rápida que a RTL.** O somador de 4 bits leva de 223 a 791 ns.
 
 ### Relés
 
-As 12 células passam nos cantos típico, lento e rápido. **No canto quente, todas falham:** o relé não atraca.
+As 12 células passam nos 4 cantos (típico, lento, quente e rápido).
 
-| Célula | Atraso (típico) |
-|---|---:|
-| INV, BUF, AND2, NAND2, OR2, NOR2, DLAT | 5,04 ms |
-| XOR2, XNOR2, MUX2 | 5,03 ms |
+| Célula | Atraso (típico) | Atraso (quente) |
+|---|---:|---:|
+| INV, BUF, AND2, NAND2, OR2, NOR2, DLAT | 4,95 ms | 5,10 ms |
+| XOR2, XNOR2, MUX2 | 4,56 a 4,57 ms | 5,10 ms |
 
 | Flip-flop | clock → Q | Menor período | Hold | Setup |
 |---|---|---|---|---|
-| DFF e DFFR | 10 ms | 30 ms (33 Hz) | até 3 a 5 ms (5 a 7 ms no lento) | < 500 µs |
+| DFF e DFFR | 9,28 a 10,5 ms | 30 ms (33 Hz) | até 3 a 5 ms | < 500 µs |
 
 **O que a simulação mostrou nos relés:**
 
-- **No canto quente, o relé não atraca.** Com VDD a 4,75 V e a bobina 10 % acima do nominal e aquecida a 50 °C, ela tem uns 203 Ω e recebe 23,4 mA, abaixo dos 24 mA que a ficha garante para atracar. É um limite real da família: com 5 % de tolerância no VDD, o relé fica sem folga quando esquenta. Os remédios são VDD de pelo menos 5,0 V ou um relé que atraque com menos tensão.
-- **Cada célula leva o tempo de um relé (5 ms).** O atraso é o do modelo (o tempo máximo da ficha), e o DFF, com dois relés em série no caminho, leva 10 ms.
-- **O flip-flop de relés tem hold de alguns ms e roda a 33 Hz.** O hold (até 7 ms no canto lento) é menor que o clock → Q (10 ms). Com o dado mudando no meio da troca dos contatos, o ngspice não converge; esse ponto conta como falha da varredura.
+- **Limiar de corrente e aquecimento da bobina.** A ficha do Omron G5V-1 garante atracamento com 80 % da tensão nominal (4,0 V) mesmo com a bobina no limite de +10 % (183,7 Ω), o que corresponde a 21,8 mA de ampère-espiras mínimos. No canto quente (VDD = 4,75 V e bobina a 50 °C com +10 % de tolerância, 203 Ω), a bobina recebe 23,4 mA — suficiente para atracar com ~1,6 mA de folga.
+- **Cada célula leva o tempo de um relé (~5 ms), com repique (*bounce*) nos contatos.** O DFF, com dois relés em série no caminho, leva ~10 ms.
+- **O flip-flop de relés tem hold de 3 a 5 ms e roda a 33 Hz.** O hold é menor que o clock → Q (~10 ms), evitando captura na mesma borda.
 
-## Circuito inteiro: somador de 4 bits
+## Circuito combinacional inteiro: somador de 4 bits (`add4`)
 
-O `add4` do exemplo [`demo_top`](Exemplo-completo) (4 somadores completos em cascata) passa pelo pcbflow como qualquer projeto. Depois, as 512 combinações de `a`, `b` e `ci` rodam no ngspice com o netlist inteiro (36 células: 204 componentes na RTL e 144 na CMOS; 20 células e 80 componentes nos relés), em lotes (64 vetores, 8 nos relés).
+O `add4` do exemplo [`demo_top`](Exemplo-completo) (4 somadores completos em cascata) passa pelo pcbflow como qualquer projeto. Depois, as 512 combinações de `a`, `b` e `ci` rodam no ngspice com o netlist inteiro (36 células: 204 componentes na RTL e 144 na CMOS; 20 células e 80 componentes nos relés), em lotes (64 vetores, 8 nos relés), e os resultados completos saem em `add4.csv`.
 
-| Família | Cantos | Caminho crítico |
-|---|---|---|
-| RTL | 4 de 4 OK | 1,8 µs (típico) a 1,9 µs |
-| CMOS | 3 de 3 OK | 223 ns (rápido) a 788 ns (lento) |
-| Relés | típico, lento e rápido sem nenhuma saída errada; quente com metade errada | 40 a 45 ms |
+| Família | Cantos | Sem convergir | Caminho crítico | Dados |
+|---|---|---:|---|---|
+| RTL | 4 de 4 OK | 0 % | 1,76 µs (típico) a 1,91 µs (quente) | [`add4.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/add4.csv) |
+| CMOS | 3 de 3 OK | 0 % | 223 ns (rápido) a 791 ns (lento) | [`add4.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/add4.csv) |
+| Relés | 4 de 4 OK | 0 % | 43 ms (típico) a 44,9 ms (quente) | [`add4.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/relay/add4.csv) |
 
-Nos relés, parte dos lotes não termina: o ngspice empaca nos chaveamentos em cadeia das chaves com histerese do modelo do relé (9 % dos vetores no canto típico, 16 % no rápido e 47 % no lento). Nesses vetores não há medida. Em todos os vetores medidos dos cantos típico, lento e rápido, nenhuma saída saiu errada; no canto quente, o relé não atraca e metade das saídas erra.
+O pior caso é sempre um bit alto da soma (`s[3]` ou `co`), quando o carry atravessa os quatro somadores. Nos gráficos aparecem também os **glitches** da propagação do carry (e o **bounce** mecânico nos relés): pontas curtas nas saídas quando várias entradas mudam ao mesmo tempo. É o comportamento real do circuito, e o motivo de só se ler a saída depois do caminho crítico.
 
-O pior caso é sempre um bit alto da soma (`s[3]`), quando o carry atravessa os quatro somadores. Nos gráficos aparecem também os **glitches** da propagação do carry: pontas curtas nas saídas quando várias entradas mudam ao mesmo tempo. É o comportamento real do circuito, e o motivo de só se ler a saída depois do caminho crítico.
-
-### RTL (os primeiros 32 vetores)
+### RTL (os primeiros 32 vetores embaralhados)
 
 ![add4 RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/add4.png)
 
-### CMOS (os primeiros 32 vetores)
+### CMOS (os primeiros 32 vetores embaralhados)
 
 ![add4 CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/add4.png)
 
-### Relés (os primeiros 8 vetores)
+### Relés (os primeiros 8 vetores embaralhados)
 
 ![add4 relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/add4.png)
 
+## Circuito sequencial inteiro: máquina de estados (`tanque`)
+
+O módulo [`tanque`](https://github.com/VictorGerin/pcbflow/blob/main/examples/tanque/tanque.v) controla uma bomba d'água a partir de dois sensores de nível (`nivel_baixo` e `nivel_alto`), percorrendo em ciclo 4 estados codificados em 2 flip-flops `DFFR` (`VAZIO = 00`, `ENCHENDO = 01`, `CHEIO = 10` e `ESVAZIANDO = 11`) e acionando a saída `bomba` durante o estado `ENCHENDO`.
+
+Na simulação analógica com `--design tanque`, o `pcbflow-cellsim` sintetiza a máquina de estados completa (flip-flops `DFFR` + portas combinacionais de transição e saída) e aplica uma sequência de 17 vetores começando pelo reset assíncrono (`rst_n = 0`) seguido de pulsos de `clk` que percorrem todas as combinações dos sensores e transições de estado:
+
+| Família | Células / Componentes | Cantos | Caminho crítico (`clk` → `bomba` / `estado`) | Dados e Resumo |
+|---|---|---|---|---|
+| RTL | 21 células (2 `DFFR`, 11 `NAND2`, 4 `INV`, 2 `AND2`, 2 `NOR2`) / 177 componentes | 4 de 4 OK | 834 ns (típico) a 892 ns (quente) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/tanque.csv) |
+| CMOS | 21 células / 152 componentes | 3 de 3 OK | 104 ns (rápido) a 350 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/tanque.csv) |
+| Relés | 15 células / 64 componentes | 4 de 4 OK | 18,8 ms (rápido) a 20,1 ms (quente) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/relay/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/relay/tanque.csv) |
+
+### Máquina de estados `tanque` — RTL
+
+![tanque RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/tanque.png)
+
+### Máquina de estados `tanque` — CMOS
+
+![tanque CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/tanque.png)
+
+### Máquina de estados `tanque` — Relés
+
+![tanque relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/tanque.png)
+
 ## Reproduzir
 
-Cada `<CÉLULA>.cir` (e o `add4.cir`) em `docs/cellsim/<família>` é um netlist do ngspice completo: os modelos dos componentes, os subcircuitos das células e das cargas, as fontes com os vetores de teste e as medidas. O cabeçalho explica cada vetor e o valor esperado da medida:
+Cada `<CÉLULA>.cir` (assim como `add4.cir` e `tanque.cir`) em `docs/cellsim/<família>` é um netlist do ngspice completo: os modelos dos componentes, os subcircuitos das células e das cargas, as fontes com os vetores de teste e as medidas. O cabeçalho explica cada vetor e o valor esperado da medida:
 
 ```
 * vetores de teste (medida: valor esperado):
@@ -179,7 +202,7 @@ Cada `<CÉLULA>.cir` (e o `add4.cir`) em `docs/cellsim/<família>` é um netlist
 ngspice -b NAND2.cir      # imprime as medidas (s_Y_0 = 3.1, ...) e grava NAND2.dat com as formas de onda
 ```
 
-Os netlists publicados são o teste funcional no canto típico; o do somador tem os primeiros 64 vetores. Os outros cantos e as varreduras de período, hold e setup saem do `pcbflow-cellsim`.
+Os netlists publicados são o teste funcional no canto típico. Os outros cantos, os arquivos `.csv` com todos os vetores e as varreduras de período, hold e setup saem do `pcbflow-cellsim`.
 
 ## Formas de onda (canto típico)
 
@@ -226,7 +249,7 @@ Nos flip-flops com clear, o fim do teste mostra que o clear é assíncrono e ven
 ## Limites
 
 - **Modelos com variação simplificada.** Os cantos mudam o β (RTL), o limiar (CMOS) ou a bobina (relés); o resto do modelo é o mesmo. Outro fabricante pode ter capacitâncias e tempos diferentes.
-- **Relé comportamental.** Os números vêm da ficha; a indutância da bobina e o intervalo em que os dois contatos ficam abertos não entram. As chaves com histerese em realimentação são difíceis para o ngspice, e parte dos vetores do somador não converge.
+- **Relé comportamental.** Os números vêm da ficha (corrente de atracamento e liberação, atraso de 5 ms e repique dos contatos); o intervalo em que os dois contatos ficam simultaneamente abertos (*break-before-make*) não entra.
 - **Sem parasitas da placa.** As trilhas e a capacitância entre elas ficam de fora; a carga é só a das entradas das portas.
 - **Hold e setup em grade.** A varredura usa uma grade de tempos, e o resultado é um intervalo.
 - **A prova final é física.** Montar uma célula de verdade e comparar com estas formas de onda.
