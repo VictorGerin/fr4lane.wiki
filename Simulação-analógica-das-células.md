@@ -6,7 +6,7 @@ Os netlists, os vetores de teste e os gráficos ficam no repositório, em [`docs
 |---|---|---|---|
 | RTL (BC548 + resistores) | 12 de 12 OK nos 4 cantos | 512 combinações OK; caminho crítico de 1,8 a 1,9 µs | [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl) |
 | CMOS (2N7002 + BSS84) | 11 de 11 OK nos 3 cantos | 512 combinações OK; caminho crítico de 223 a 788 ns | [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos) |
-| Relés (SPDT de 5 V) | em andamento (veja [Relés](#relés)) | em andamento | — |
+| Relés (SPDT de 5 V) | 12 de 12 OK nos cantos típico, lento e rápido; todas falham no quente | nenhuma saída errada nos vetores medidos; caminho crítico de 40 a 45 ms | [`docs/cellsim/relay`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/relay) |
 
 ## Como rodar
 
@@ -120,21 +120,34 @@ As 11 células passam nos 3 cantos.
 
 ### Relés
 
-Em andamento. O que já se sabe:
+As 12 células passam nos cantos típico, lento e rápido. **No canto quente, todas falham:** o relé não atraca.
 
-- **Os combinacionais funcionam** nos cantos típico, lento e rápido.
+| Célula | Atraso (típico) |
+|---|---:|
+| INV, BUF, AND2, NAND2, OR2, NOR2, DLAT | 5,04 ms |
+| XOR2, XNOR2, MUX2 | 5,03 ms |
+
+| Flip-flop | clock → Q | Menor período | Hold | Setup |
+|---|---|---|---|---|
+| DFF e DFFR | 10 ms | 30 ms (33 Hz) | até 3 a 5 ms (5 a 7 ms no lento) | < 500 µs |
+
+**O que a simulação mostrou nos relés:**
+
 - **No canto quente, o relé não atraca.** Com VDD a 4,75 V e a bobina 10 % acima do nominal e aquecida a 50 °C, ela tem uns 203 Ω e recebe 23,4 mA, abaixo dos 24 mA que a ficha garante para atracar. É um limite real da família: com 5 % de tolerância no VDD, o relé fica sem folga quando esquenta. Os remédios são VDD de pelo menos 5,0 V ou um relé que atraque com menos tensão.
-
-Os flip-flops e o somador ainda estão sendo simulados. Esta página será atualizada com os resultados e os gráficos.
+- **Cada célula leva o tempo de um relé (5 ms).** O atraso é o do modelo (o tempo máximo da ficha), e o DFF, com dois relés em série no caminho, leva 10 ms.
+- **O flip-flop de relés tem hold de alguns ms e roda a 33 Hz.** O hold (até 7 ms no canto lento) é menor que o clock → Q (10 ms). Com o dado mudando no meio da troca dos contatos, o ngspice não converge; esse ponto conta como falha da varredura.
 
 ## Circuito inteiro: somador de 4 bits
 
-O `add4` do exemplo [`demo_top`](Exemplo-completo) (4 somadores completos em cascata) passa pelo pcbflow como qualquer projeto. Depois, as 512 combinações de `a`, `b` e `ci` rodam no ngspice com o netlist inteiro (36 células: 204 componentes na RTL, 144 na CMOS), em lotes de 64 vetores.
+O `add4` do exemplo [`demo_top`](Exemplo-completo) (4 somadores completos em cascata) passa pelo pcbflow como qualquer projeto. Depois, as 512 combinações de `a`, `b` e `ci` rodam no ngspice com o netlist inteiro (36 células: 204 componentes na RTL e 144 na CMOS; 20 células e 80 componentes nos relés), em lotes (64 vetores, 8 nos relés).
 
 | Família | Cantos | Caminho crítico |
 |---|---|---|
 | RTL | 4 de 4 OK | 1,8 µs (típico) a 1,9 µs |
 | CMOS | 3 de 3 OK | 223 ns (rápido) a 788 ns (lento) |
+| Relés | típico, lento e rápido sem nenhuma saída errada; quente com metade errada | 40 a 45 ms |
+
+Nos relés, parte dos lotes não termina: o ngspice empaca nos chaveamentos em cadeia das chaves com histerese do modelo do relé (9 % dos vetores no canto típico, 16 % no rápido e 47 % no lento). Nesses vetores não há medida. Em todos os vetores medidos dos cantos típico, lento e rápido, nenhuma saída saiu errada; no canto quente, o relé não atraca e metade das saídas erra.
 
 O pior caso é sempre um bit alto da soma (`s[3]`), quando o carry atravessa os quatro somadores. Nos gráficos aparecem também os **glitches** da propagação do carry: pontas curtas nas saídas quando várias entradas mudam ao mesmo tempo. É o comportamento real do circuito, e o motivo de só se ler a saída depois do caminho crítico.
 
@@ -145,6 +158,10 @@ O pior caso é sempre um bit alto da soma (`s[3]`), quando o carry atravessa os 
 ### CMOS (os primeiros 32 vetores)
 
 ![add4 CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/add4.png)
+
+### Relés (os primeiros 8 vetores)
+
+![add4 relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/add4.png)
 
 ## Reproduzir
 
@@ -166,9 +183,11 @@ Os netlists publicados são o teste funcional no canto típico; o do somador tem
 
 ## Formas de onda (canto típico)
 
-Saídas em vermelho, com as faixas de 0 e 1 tracejadas. Todas as células estão nos READMEs de [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl) e [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos).
+Saídas em vermelho, com as faixas de 0 e 1 tracejadas. Todas as células estão nos READMEs de [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl), [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos) e [`docs/cellsim/relay`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/relay).
 
-### RTL: DFFR (com o clear assíncrono no fim)
+Nos flip-flops com clear, o fim do teste mostra que o clear é assíncrono e vence o clock e o dado: com Q em 1, o clear chega no meio de um ciclo e Q cai na hora; numa borda de subida com D = 1, Q continua em 0; ao soltar, Q volta a 1 na borda seguinte.
+
+### RTL: DFFR
 
 ![DFFR RTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/rtl/DFFR.png)
 
@@ -192,10 +211,22 @@ Saídas em vermelho, com as faixas de 0 e 1 tracejadas. Todas as células estão
 
 ![AOI21 CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/AOI21.png)
 
+### Relés: DFFR
+
+![DFFR relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/DFFR.png)
+
+### Relés: XOR2 (dois relés; o contato de um deles passa a entrada A adiante)
+
+![XOR2 relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/XOR2.png)
+
+### Relés: MUX2 (um relé só: o contato é uma chave bidirecional)
+
+![MUX2 relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/MUX2.png)
+
 ## Limites
 
 - **Modelos com variação simplificada.** Os cantos mudam o β (RTL), o limiar (CMOS) ou a bobina (relés); o resto do modelo é o mesmo. Outro fabricante pode ter capacitâncias e tempos diferentes.
-- **Relé comportamental.** Os números vêm da ficha; a indutância da bobina e o intervalo em que os dois contatos ficam abertos não entram.
+- **Relé comportamental.** Os números vêm da ficha; a indutância da bobina e o intervalo em que os dois contatos ficam abertos não entram. As chaves com histerese em realimentação são difíceis para o ngspice, e parte dos vetores do somador não converge.
 - **Sem parasitas da placa.** As trilhas e a capacitância entre elas ficam de fora; a carga é só a das entradas das portas.
 - **Hold e setup em grade.** A varredura usa uma grade de tempos, e o resultado é um intervalo.
 - **A prova final é física.** Montar uma célula de verdade e comparar com estas formas de onda.
