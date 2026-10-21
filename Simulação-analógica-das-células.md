@@ -7,6 +7,7 @@ Os netlists, os vetores de teste, os CSVs completos e os gráficos ficam no repo
 | RTL (BC548 + resistores) | 12 de 12 OK nos 4 cantos | 512 combinações OK; caminho crítico de 1,8 a 1,9 µs | 17 vetores OK nos 4 cantos; caminho crítico de 834 a 892 ns | [`docs/cellsim/rtl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/rtl) |
 | CMOS (2N7002 + BSS84) | 11 de 11 OK nos 3 cantos | 512 combinações OK; caminho crítico de 223 a 791 ns | 17 vetores OK nos 3 cantos; caminho crítico de 104 a 350 ns | [`docs/cellsim/cmos`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cmos) |
 | CTL (núcleos de ferrite + BC548) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 1,36 a 1,97 µs | [`docs/cellsim/ctl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/ctl) |
+| CDL (núcleos de ferrite + diodos 1N4148, sem transistores) | 12 de 12 OK nos 4 cantos | — | 17 vetores OK nos 4 cantos; caminho crítico de 542 a 585 ns | [`docs/cellsim/cdl`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/cdl) |
 | Relés (SPDT de 5 V) | 12 de 12 OK nos 4 cantos | 512 combinações OK nos 4 cantos; caminho crítico de 43 a 44,9 ms | 17 vetores OK nos 4 cantos; caminho crítico de 18,8 a 20,1 ms | [`docs/cellsim/relay`](https://github.com/VictorGerin/pcbflow/tree/main/docs/cellsim/relay) |
 
 ## Como rodar
@@ -78,6 +79,13 @@ A família `ctl` modela um núcleo toroidal de ferrite de laço retangular (`pcb
 - **Enrolamentos e força magnetomotriz (FMM):** cada toroide possui dois enrolamentos de entrada positivos (`W1` e `W2`, $+N$ espiras) e um enrolamento de inibição/polarização em sentido oposto (`WB`, $-N$ espiras), com resistência CC de 10 Ω escalada por `kcore`. A FMM líquida é $I_{\text{mmf}} = I(W_1) + I(W_2) - I(W_B)$;
 - **Inércia magnética e laço de histerese:** a comutação das paredes de domínio magnético (tempo de chaveamento de Peaker $\tau_{\text{sw}} \approx 120\text{ ns}$) alimenta uma chave controlada por histerese com limiar coercivo $I_c = 0{,}12\text{ mA} \pm 0{,}02\text{ mA}$ escalado por `kic` conforme a temperatura do ferrite (a coercividade sobe a 0 °C no canto lento e cai a 70 °C nos cantos rápido e quente);
 - **Lógica de limiar magnético (`NAND2` com 1 núcleo e 1 NPN):** enquanto na porta `NOR2` qualquer entrada alta vence o limiar coercivo, na `NAND2` o enrolamento `WB` recebe uma corrente de polarização de `VDD` (via resistor de 13,3 kΩ) que cancela magneticamente o fluxo de uma única entrada alta ($I_{\text{mmf}} < I_c$). O núcleo só comuta quando `A=1` e `B=1` coincidem ($I_{\text{mmf}} = 2 I_0 - I_{\text{bias}} > I_c$), realizando a porta `NAND2` com um único núcleo toroidal e um único transistor NPN (sem empilhar transistores em série).
+
+### CDL (Core-Diode Logic — núcleos toroidais de ferrite + diodos 1N4148, sem transistores)
+
+A família `cdl` modela o estágio magnético de amplificação toroidal (`pcbflow/lib/cdl/spice/MAGAMP.lib`) acoplado aos diodos `1N4148` da Nexperia (`pcbflow/lib/cdl/spice/1N4148.lib`), sem transistores:
+
+- **Isolamento unidirecional por diodos e lógica em um único núcleo:** cada entrada passa por um diodo `1N4148` em série que bloqueia correntes reversas entre entradas e enrolamentos. Isso permite construir em **um único núcleo toroidal** tanto a porta `OR2` (diodos somando corrente em `W1`), quanto a `INV`/`NOR2`/`NOR3` (polarização constante de `VDD` em `W1` via `RB=10 kΩ` e inibição magnética por diodos no enrolamento reverso `WB` via `R1=3,3 kΩ`), quanto a `AND2` (coincidência de corrente nas entradas `W1` e `W2` via `6,8 kΩ` contra polarização de inibição em `WB` via `10 kΩ`);
+- **Regeneração magnética:** quando a força magnetomotriz líquida supera o limiar coercivo ($I_c = 0{,}14\text{ mA} \pm 0{,}02\text{ mA}$ após $\tau_{\text{sw}} \approx 120\text{ ns}$), a saída `S` fornece $V_{\text{OH}} \approx 4{,}2\text{ V}$ sobre a carga resistiva `RL = 2,2 kΩ`; quando o núcleo é inibido/resetado, `RL` leva a saída a $0{,}00\text{ V}$.
 
 ## Resultados
 
@@ -170,6 +178,29 @@ As 12 células passam nos 4 cantos (típico, lento, rápido e quente).
 - **A `NAND2` por coincidência de corrente é a porta mais rápida da família (308 ns no típico).** Como o enrolamento de polarização `WB` já aplica uma força magnetomotriz reversa constante ($-I_{\text{bias}}$), assim que uma das entradas cai para 0 o fluxo líquido fica imediatamente negativo, acelerando a reversão magnética do toroide e o corte do transistor.
 - **Excelente margem de hold nos flip-flops (10 a 200 ns vs. clock → Q mínimo de 581 ns).** A inércia magnética dos núcleos toroidais filtra glitches curtos e garante que `clock → Q` seja várias vezes maior que o tempo de hold.
 
+### CDL (núcleos toroidais de ferrite + diodos 1N4148, sem transistores)
+
+As 12 células passam nos 4 cantos (típico, lento, rápido e quente).
+
+| Célula | Atraso (típico) | Atraso (pior canto) |
+|---|---:|---:|
+| AND2 (1 núcleo) | 63 ns | 64 ns (quente) |
+| INV, NOR2, NOR3 (1 núcleo) | 122 a 126 ns | 132 a 136 ns (quente) |
+| BUF, OR2 (1 núcleo) | 162 a 193 ns | 190 a 199 ns (rápido) |
+| NAND2 (2 núcleos) | 186 ns | 200 ns (quente) |
+| XNOR2 (3 núcleos) | 224 ns | 265 ns (rápido) |
+| XOR2 (4 núcleos) | 318 ns | 347 ns (quente) |
+| DLAT (D → Q, 5 núcleos) | 375 ns | 383 ns (quente) |
+
+| Flip-flop | clock → Q | Menor período | Hold | Setup |
+|---|---|---|---|---|
+| DFF e DFFR | 244 a 407 ns | 1 µs (1 MHz) | 50 a 100 ns | < 10 ns |
+
+**O que a simulação mostrou na CDL:**
+
+- **Sem o armazenamento de carga de saturação de um BJT, a comutação depende apenas do domínio magnético e da recuperação reversa de 3,5 ns do 1N4148.** Por isso, as portas de um único núcleo (`AND2`, `INV`, `NOR2`, `NOR3`, `OR2`) comutam em 63 a 193 ns e os flip-flops operam até 1 MHz (período de 1 µs) nos 4 cantos.
+- **Compacidade magnética:** como a `OR2`, a `AND2` e a `NOR3` usam apenas 1 núcleo cada (com isolamento pelos diodos `1N4148`), a porta `XNOR2` inteira usa apenas 3 núcleos (`AND2 + NOR2 + OR2`) e o `DFFR` usa 8 núcleos.
+
 ## Circuito combinacional inteiro: somador de 4 bits (`add4`)
 
 O `add4` do exemplo [`demo_top`](Exemplo-completo) (4 somadores completos em cascata) passa pelo pcbflow como qualquer projeto. Depois, as 512 combinações de `a`, `b` e `ci` rodam no ngspice com o netlist inteiro (36 células: 204 componentes na RTL e 144 na CMOS; 20 células e 80 componentes nos relés), em lotes (64 vetores, 8 nos relés), e os resultados completos saem em `add4.csv`.
@@ -205,6 +236,7 @@ Na simulação analógica com `--design tanque`, o `pcbflow-cellsim` sintetiza a
 | RTL | 21 células (2 `DFFR`, 11 `NAND2`, 4 `INV`, 2 `AND2`, 2 `NOR2`) / 177 componentes | 4 de 4 OK | 834 ns (típico) a 892 ns (quente) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/rtl/tanque.csv) |
 | CMOS | 21 células / 152 componentes | 3 de 3 OK | 104 ns (rápido) a 350 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cmos/tanque.csv) |
 | CTL | 17 células (2 `DFFR`, 4 `INV`, 2 `NAND2`, 3 `NOR2`, 3 `NOR3`, 1 `OR2`, 2 `XOR2`) / 201 componentes | 4 de 4 OK | 1,36 µs (lento) a 1,97 µs (rápido) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/ctl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/ctl/tanque.csv) |
+| CDL | 15 células (1 `AND2`, 2 `DFFR`, 3 `INV`, 2 `NOR2`, 4 `NOR3`, 1 `OR2`, 2 `XNOR2`) / 201 componentes (33 núcleos, 69 diodos, 99 R) | 4 de 4 OK | 542 ns (rápido) a 585 ns (lento) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cdl/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/cdl/tanque.csv) |
 | Relés | 15 células / 64 componentes | 4 de 4 OK | 18,8 ms (rápido) a 20,1 ms (quente) | [`tanque.md`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/relay/tanque.md) · [`tanque.csv`](https://github.com/VictorGerin/pcbflow/blob/main/docs/cellsim/relay/tanque.csv) |
 
 ### Máquina de estados `tanque` — RTL
@@ -215,15 +247,19 @@ Na simulação analógica com `--design tanque`, o `pcbflow-cellsim` sintetiza a
 
 ![tanque CMOS](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cmos/tanque.png)
 
-### Máquina de estados `tanque` — CTL (núcleos de ferrite)
+### Máquina de estados `tanque` — CTL (núcleos de ferrite + BC548)
 
 ![tanque CTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/ctl/tanque.png)
+
+### Máquina de estados `tanque` — CDL (núcleos de ferrite + diodos 1N4148, sem transistores)
+
+![tanque CDL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cdl/tanque.png)
 
 ### Máquina de estados `tanque` — Relés
 
 ![tanque relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/tanque.png)
 
-### Placas geradas (`tanque` nas famílias RTL e CTL)
+### Placas geradas (`tanque` nas famílias RTL, CTL e CDL)
 
 O mesmo módulo [`tanque`](https://github.com/VictorGerin/pcbflow/tree/main/examples/tanque) passado ao `pcbflow --top tanque --lib rtl` gera uma placa de 131 × 103 mm em 4 camadas com 7 fileiras, 70 transistores BC548 e 107 resistores, 100 % roteada em 7 iterações e com 0 erros no DRC do KiCad:
 
@@ -235,7 +271,7 @@ O mesmo módulo [`tanque`](https://github.com/VictorGerin/pcbflow/tree/main/exam
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_top.jpg" alt="Vista superior da placa tanque_rtl" width="780">
 </p>
 
-E na família **CTL** (`pcbflow --top tanque --lib ctl`), o controlador vira uma placa de 148 × 103 mm em 4 camadas com 7 fileiras, **47 núcleos toroidais de ferrite**, 38 transistores BC548 e 116 resistores, 100 % roteada em 9 iterações e com 0 erros no DRC do KiCad:
+Na família **CTL** (`pcbflow --top tanque --lib ctl`), o controlador vira uma placa de 148 × 103 mm em 4 camadas com 7 fileiras, **47 núcleos toroidais de ferrite**, 38 transistores BC548 e 116 resistores, 100 % roteada em 9 iterações e com 0 erros no DRC do KiCad:
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_ctl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CTL" width="780">
@@ -243,6 +279,16 @@ E na família **CTL** (`pcbflow --top tanque --lib ctl`), o controlador vira uma
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_ctl_top.jpg" alt="Vista superior da placa tanque_ctl" width="780">
+</p>
+
+E na família **CDL** (`pcbflow --top tanque --lib cdl`), **sem nenhum transistor**, o controlador vira uma placa de 141 × 101 mm em 4 camadas com 7 fileiras, **33 núcleos toroidais de ferrite**, 69 diodos `1N4148` e 99 resistores, 100 % roteada em 10 iterações e com 0 erros no DRC do KiCad:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_cdl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CDL" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_cdl_top.jpg" alt="Vista superior da placa tanque_cdl" width="780">
 </p>
 
 ## Reproduzir
@@ -316,6 +362,18 @@ Nos flip-flops com clear, o fim do teste mostra que o clear é assíncrono e ven
 ### CTL: XOR2
 
 ![XOR2 CTL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/ctl/XOR2.png)
+
+### CDL: DFFR (8 núcleos toroidais + diodos 1N4148, sem transistores)
+
+![DFFR CDL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cdl/DFFR.png)
+
+### CDL: AND2 (coincidência de corrente em 1 único núcleo + 2 diodos)
+
+![AND2 CDL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cdl/AND2.png)
+
+### CDL: NOR3 (inibição de fluxo em 1 único núcleo + 3 diodos)
+
+![NOR3 CDL](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/cdl/NOR3.png)
 
 ## Limites
 

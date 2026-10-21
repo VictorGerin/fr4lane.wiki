@@ -50,3 +50,13 @@ E na família **CTL** (`pcbflow --top tanque --lib ctl`), usando núcleos toroid
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_ctl_top.jpg" alt="Vista superior da placa tanque_ctl" width="780">
 </p>
+
+E na família **CDL** (`pcbflow --top tanque --lib cdl`), **sem nenhum transistor**, usando exclusivamente núcleos toroidais de ferrite + diodos `1N4148` + resistores (33 núcleos toroidais, 69 diodos `1N4148` e 99 resistores em 141 × 101 mm, 0 erros de DRC):
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_cdl_3d.jpg" alt="Placa 3D da máquina de estados tanque na família CDL (33 núcleos de ferrite, 69 diodos 1N4148 e 99 resistores, zero transistores)" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_cdl_top.jpg" alt="Vista superior da placa tanque_cdl" width="780">
+</p>
