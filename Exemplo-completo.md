@@ -23,3 +23,20 @@ pcbflow-fpedit demo_top.floorplan.json --lib rtl      # abre o floorplan no edit
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/pcb_3d_detalhe.jpg" alt="Detalhe 3D das portas montadas com transistores BC548 e resistores" width="820">
 </p>
+
+## Outro exemplo: máquina de estados de controle de tanque (`examples/tanque`)
+
+A pasta [`examples/tanque`](https://github.com/VictorGerin/pcbflow/tree/main/examples/tanque) traz uma máquina de estados de 4 estados em ciclo (`VAZIO`, `ENCHENDO`, `CHEIO` e `ESVAZIANDO`) que controla uma bomba d'água a partir de dois sensores de nível (`nivel_baixo` e `nivel_alto`). Na família RTL, vira uma placa de 131 × 103 mm com 70 transistores BC548 e 107 resistores, 100 % roteada em 4 camadas e com 0 erros no DRC do KiCad:
+
+```sh
+cd examples/tanque
+pcbflow --top tanque --lib rtl
+```
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_3d.jpg" alt="Placa 3D da máquina de estados tanque na família RTL" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_top.jpg" alt="Vista superior da placa tanque_rtl" width="780">
+</p>

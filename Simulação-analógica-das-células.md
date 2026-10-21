@@ -186,6 +186,18 @@ Na simulação analógica com `--design tanque`, o `pcbflow-cellsim` sintetiza a
 
 ![tanque relés](https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/cellsim/relay/tanque.png)
 
+### Placa gerada (`tanque` na família RTL)
+
+O mesmo módulo [`tanque`](https://github.com/VictorGerin/pcbflow/tree/main/examples/tanque) passado ao `pcbflow --top tanque --lib rtl` gera uma placa de 131 × 103 mm em 4 camadas com 7 fileiras, 70 transistores BC548 e 107 resistores, 100 % roteada em 7 iterações e com 0 erros no DRC do KiCad:
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_3d.jpg" alt="Placa 3D da máquina de estados tanque na família RTL" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/pcbflow/main/docs/img/tanque_top.jpg" alt="Vista superior da placa tanque_rtl" width="780">
+</p>
+
 ## Reproduzir
 
 Cada `<CÉLULA>.cir` (assim como `add4.cir` e `tanque.cir`) em `docs/cellsim/<família>` é um netlist do ngspice completo: os modelos dos componentes, os subcircuitos das células e das cargas, as fontes com os vetores de teste e as medidas. O cabeçalho explica cada vetor e o valor esperado da medida:
