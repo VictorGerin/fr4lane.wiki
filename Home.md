@@ -18,6 +18,10 @@ Esta Wiki é o manual do fr4lane. A visão geral e a instalação rápida estão
 - [Uso](Uso): linha de comando, o `fr4lane.json` de um projeto, placement reaproveitado e roteamento retomável.
 - [Exemplo completo](Exemplo-completo): o `demo_top` e a máquina de estados `tanque`, do floorplan à placa montada.
 
+## Processadores e Sistemas
+
+- [SERV RISC-V em Relés](SERV-RISC‐V-em-Relés): o processador RISC-V RV32I bit-serial completo em 4 placas empilháveis usando 2.139 relés eletromecânicos SPDT de 5 V, com simulação, validação multi-board e renderização 3D.
+
 ## Manual
 
 - [Como funciona](Como-funciona): as seis etapas do fluxo, a simulação em nível de componente, o placement e o roteador.

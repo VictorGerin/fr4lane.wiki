@@ -5,6 +5,9 @@
 - [Uso](Uso)
 - [Exemplo completo](Exemplo-completo)
 
+**Processadores e Sistemas**
+- [SERV RISC-V em Relés](SERV-RISC‐V-em-Relés)
+
 **Manual**
 - [Como funciona](Como-funciona)
 - [Bibliotecas de células](Bibliotecas-de-células)
