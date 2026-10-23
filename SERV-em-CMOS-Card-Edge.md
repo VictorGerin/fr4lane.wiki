@@ -39,15 +39,41 @@ Slot 4 (serv_rf_mem_board): [ 20mm |------------- J_EDGE1 -------------| notch |
 
 ## 3. Galeria 3D (KiCad Raytracing)
 
-### Placa do Program Counter (`serv_pc_board_cmos`)
-986 componentes discretos (MOSFETs SOT-23), 100% roteada em 2 camadas com 0 nets incompletas e 0 violações de DRC. Os 49 dedos de ouro chanfrados com acabamento em ouro (ENIG) aparecem alinhados na borda inferior da placa.
+### 1. Placa do Program Counter (`serv_pc_board_cmos`)
+*986 componentes discretos (MOSFETs SOT-23) | Dimensões: 242 × 204 mm*  
+100% roteada em 2 camadas com 0 nets incompletas e 0 violações de DRC. Os 49 dedos de ouro chanfrados aparecem alinhados na borda inferior da placa.
 
 <p align="center">
   <img src="img/serv_pc_board_cmos_3d.png" alt="Placa do PC em CMOS com Dedos de Ouro (3D)" width="780">
 </p>
 
-### Backplane CMOS com Soquetes Fêmea Card Edge
-Placa-mãe de 4 camadas ($250 \times 425$ mm) com 4 slots paralelos. Os soquetes fêmea receptores com corpo plástico preto e contatos metálicos foram gerados e roteados automaticamente pelo `fr4lane-backplane`, com 100% das 266 nets inter-placas concluídas (3.014 trilhas, 747 vias passantes).
+### 2. Placa do Register File e Memória (`serv_rf_mem_board_cmos`)
+*998 componentes discretos (MOSFETs SOT-23) | Dimensões: 245 × 204 mm*  
+100% roteada em 2 camadas (534 nets de sinal, 0 violações). Possui 2 seções Card Edge (41 e 28 pinos) com entalhe central de 6 mm.
+
+<p align="center">
+  <img src="img/serv_rf_mem_board_cmos_3d.png" alt="Placa de RF e Memória em CMOS (3D)" width="780">
+</p>
+
+### 3. Placa de Controle e Decodificação (`serv_ctrl_board_cmos`)
+*2.658 componentes discretos (MOSFETs SOT-23) | Dimensões: 367 × 332 mm*  
+100% roteada em 2 camadas (1.368 nets de sinal, 0 violações). Três seções Card Edge na borda inferior (36, 40 e 32 pinos).
+
+<p align="center">
+  <img src="img/serv_ctrl_board_cmos_3d.png" alt="Placa de Controle em CMOS (3D)" width="780">
+</p>
+
+### 4. Placa da ALU Serial e Shifters (`serv_alu_board_cmos`)
+*3.466 componentes discretos (MOSFETs SOT-23) | Dimensões: 416 × 374 mm*  
+100% roteada em 2 camadas (1.794 nets de sinal, 0 violações). Quatro seções Card Edge (38, 34, 34 e 34 pinos) perfeitamente alinhadas.
+
+<p align="center">
+  <img src="img/serv_alu_board_cmos_3d.png" alt="Placa da ALU em CMOS (3D)" width="780">
+</p>
+
+### 5. Backplane CMOS com Soquetes Fêmea Card Edge
+*Dimensões: 250 × 425 mm | 4 camadas com planos internos maciços de GND e VDD*  
+Placa-mãe de alta densidade integrando os 4 slots paralelos. Os soquetes fêmea receptores com corpo plástico preto e contatos metálicos foram gerados e roteados automaticamente pelo `fr4lane-backplane`, com 100% das 266 nets inter-placas concluídas (3.014 trilhas, 747 vias passantes).
 
 <p align="center">
   <img src="img/serv_system_backplane_cmos_3d.png" alt="Backplane CMOS com Soquetes Fêmea Card Edge (3D)" width="820">
@@ -60,9 +86,11 @@ Placa-mãe de 4 camadas ($250 \times 425$ mm) com 4 slots paralelos. Os soquetes
 Na pasta [`examples/serv`](https://github.com/VictorGerin/fr4lane/tree/main/examples/serv):
 
 ```bash
-# 1. Roteamento da placa filha em CMOS com o floorplan Card Edge
-fr4lane --top serv_pc_board --lib cmos --src "rtl/*.sv" \
-  --floorplan floorplan/serv_pc_board.floorplan.json
+# 1. Roteamento das 4 placas filhas em CMOS com Card Edge
+fr4lane --top serv_pc_board     --lib cmos --src "rtl/*.sv" --floorplan floorplan/serv_pc_board.floorplan.json
+fr4lane --top serv_rf_mem_board --lib cmos --src "rtl/*.sv" --floorplan floorplan/serv_rf_mem_board.floorplan.json
+fr4lane --top serv_ctrl_board   --lib cmos --src "rtl/*.sv" --floorplan floorplan/serv_ctrl_board.floorplan.json
+fr4lane --top serv_alu_board    --lib cmos --src "rtl/*.sv" --floorplan floorplan/serv_alu_board.floorplan.json
 
 # 2. Geração e Roteamento do Backplane CMOS com Card Edge
 fr4lane-backplane --top serv_system \
