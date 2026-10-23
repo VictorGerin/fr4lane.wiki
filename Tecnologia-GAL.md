@@ -69,3 +69,44 @@ minipro -p ATF22V10C -w U1_sap1_pc_GAL22V10.jed
 minipro -p ATF22V10C -v U1_sap1_pc_GAL22V10.jed
 ```
 Também é compatível com o software oficial **Xgpro**, **Wellon**, **LabTool** ou simuladores como o **MAME jedutil** (`jedutil -view U1.jed`).
+
+
+---
+
+## 5. Exemplo Prático: Máquina de Estados do Tanque
+
+O circuito [`tanque.v`](https://github.com/VictorGerin/fr4lane/tree/main/examples/tanque) implementa a máquina de estados de 4 estados para controle de nível de um reservatório d'água (`VAZIO`, `ENCHENDO`, `CHEIO`, `ESVAZIANDO`).
+
+```sh
+fr4lane --top tanque --src examples/tanque/tanque.v --lib gal22v10
+```
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_gal_3d.png" alt="Placa 3D da máquina de estados tanque na tecnologia GAL (1x GAL22V10 em soquete DIP-24 e 1 capacitor 100nF)" width="780">
+</p>
+
+### Relatório de Ocupação e Pinagem do Chip (`U1`)
+
+```text
+               +-------\__/-------+
+          [CLK] clk |  1           24 | VCC               
+   [IN]  nivel_alto |  2           23 | estado[1] [OUT]   
+  [IN]  nivel_baixo |  3           22 | NC                
+                 NC |  4           21 | NC                
+                 NC |  5           20 | NC                
+                 NC |  6           19 | NC                
+                 NC |  7           18 | NC                
+                 NC |  8           17 | NC                
+                 NC |  9           16 | NC                
+                 NC | 10           15 | motor [OUT]       
+                 NC | 11           14 | estado[0] [OUT]   
+                GND | 12           13 | NC                
+               +------------------+
+```
+
+- **Economia de Pinos por Feedback Interno:** Os sinais `estado[0]` e `estado[1]` são consumidos internamente para o cálculo do próximo estado sem necessidade de trilhas na placa.
+- **Equações Lógicas Mapeadas no JEDEC:**
+  - `!estado[0].D = estado[0] & !nivel_alto # !estado[1] & !estado[0] & !nivel_baixo ;`
+  - `!estado[1].D = estado[1] & nivel_baixo # estado[1] & !estado[0] # !estado[0] & nivel_alto ;`
+  - `motor = !estado[1] ;` (combinacional direta).
+- **Comparativo:** Substitui de 70 a 152 componentes discretos por **apenas 1 CI integrado DIP-24 e 1 capacitor de desacoplamento**.

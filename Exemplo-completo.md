@@ -100,3 +100,38 @@ E na família de **relés eletromecânicos** (`fr4lane --top tanque --lib relay`
 <p align="center">
   <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_relay_top.jpg" alt="Vista superior da placa tanque_relay" width="780">
 </p>
+
+
+E na tecnologia **GAL (Generic Array Logic)** (`fr4lane --top tanque --lib gal22v10`), usando um único circuito integrado reprogramável **GAL22V10 / ATF22V10C** em encapsulamento DIP-24 e 1 capacitor de desacoplamento de 100nF (apenas 2 componentes na placa inteira, ocupando 90 × 60 mm):
+
+```sh
+cd examples/tanque
+fr4lane --top tanque --lib gal22v10
+```
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_gal_3d.png" alt="Placa 3D da máquina de estados tanque na tecnologia GAL (1x GAL22V10 em soquete DIP-24 e 1 capacitor 100nF)" width="780">
+</p>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_gal_top.png" alt="Vista superior da placa tanque_gal22v10" width="780">
+</p>
+
+### Aproveitamento de Recursos do GAL22V10 no Tanque
+
+A síntese automática do `fr4lane` decompôs a máquina de estados em Soma de Produtos (SOP) via ABC/Espresso e mapeou os registradores e a saída aproveitando ao máximo a arquitetura interna do chip:
+
+- **1 Chip GAL22V10 (`U1`):** Acomoda todo o circuito com folga para expansões futuras (30% das macrocélulas ocupadas, 8 de 26 termos de produto).
+- **Feedback Interno (0 pinos externos consumidos):** Os dois bits de estado (`estado[0]` e `estado[1]`) retroalimentam a matriz AND de 44 colunas internamente através das linhas dedicadas da OLMC, liberando os pinos físicos externos.
+- **Pinagem Física Programada (DIP-24):**
+  - **Pino 1 (CLK):** Clock síncrono do sistema.
+  - **Pino 2 (IN):** `nivel_alto` (sensor de topo).
+  - **Pino 3 (IN):** `nivel_baixo` (sensor de fundo).
+  - **Pino 14 (OUT/REG):** `estado[0]` (Registrador DFF, 3 termos de produto).
+  - **Pino 15 (OUT/COM):** `motor` (Saída combinacional, 1 termo de produto).
+  - **Pino 23 (OUT/REG):** `estado[1]` (Registrador DFF, 4 termos de produto).
+  - **Pinos 12 e 24:** GND e VCC (+5V).
+- **Arquivos Prontos para Produção:**
+  - `U1_tanque_GAL22V10.jed`: Arquivo de programação JEDEC padrão pronto para gravar em hardware via TL866 / T48 (`minipro -p ATF22V10C -w U1_tanque_GAL22V10.jed`).
+  - `U1_tanque_GAL22V10.pld`: Equações booleanas documentadas em formato CUPL.
+  - `tanque_gal22v10.kicad_pcb`: Projeto KiCad completo da placa de circuito impresso com soquete DIP-24 e conector de E/S.
