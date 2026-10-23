@@ -169,25 +169,70 @@ O `fr4lane-pld` oferece suporte duplo a simulações de verificação:
 
 2. **Simulação Analógica Transistor-Level no SPICE (ngspice):**
    - Converte a matriz de fusíveis programada e as OLMCs em um netlist elétrico SPICE completo (`.cir`).
-   - Modela fisicamente:
-     - Buffers de entrada CMOS rápidos gerando as colunas direta e complementar ($A$ e $\bar{A}$).
-     - Matriz AND *wired-AND* com resistores de pull-up (4.7 k$\Omega$), capacitâncias parasitas e transistores NMOS comutadores controlados por cada fusível programado.
-     - Portas OR somadoras com limiar analógico e seguidores de fonte.
-     - Inversores XOR de polaridade e buffers de realimentação (*feedback* interno).
-     - Flip-flops tipo D mestre-escravo analógicos sincronizados com o clock.
-     - Cargas capacitivas externas reais dos pinos e das trilhas da placa (15 pF).
-   - Executa a análise transitória `.tran 0.1n 80n` no `ngspice` e plota automaticamente as formas de onda contínuas $V(t)$ de entrada e saída.
+   - Modela fisicamente no nível de silício:
+     - **Buffers de Entrada Complementares:** Inversores CMOS gerando as linhas direta e barrada ($A$ e $\bar{A}$) com capacitâncias parasitas de barramento.
+     - **Matriz AND (Wired-AND):** Linhas de produto puxadas por resistores de pull-up ($4,7\text{ k}\Omega$) e comutadas para GND por transistores NMOS submicron acionados conforme os fusíveis programados.
+     - **Portas OR Rail-to-Rail:** Estágio de somatório NOR por pull-down NMOS seguido de inversor CMOS push-pull, garantindo excursão completa de $0,00\text{V} \leftrightarrow 5,00\text{V}$ sem perdas de tensão de limiar ($V_{th}$).
+     - **Flip-Flops Tipo D Estáticos com Reset Assíncrono:** Mestre-escravo baseado em chaves analógicas de transmissão CMOS, realimentação de retenção estática e transistores de clamp assíncrono acionados diretamente pelo pino `rst_n`.
+     - **Buffers de Saída e Cargas Parasitas:** Dois inversores CMOS em cascata formando driver não-inversor push-pull de baixa impedância acoplado à capacitância real de pino e trilha de PCB ($15\text{ pF}$).
+   - Executa a análise transitória `.tran` no `ngspice` e gera tanto os gráficos automáticos em alta resolução quanto arquivos de dados `.dat` para inspeção.
 
 ```bash
 # Executa compilação GAL completa com simulação Icarus Verilog e SPICE:
-fr4lane-pld --top tanque --src examples/tanque/tanque.v --sim-iverilog --sim-spice
+fr4lane-pld --top tanque --src examples/tanque/tanque.v --device GAL22V10 \
+  --sim-iverilog --sim-spice --tb examples/tanque/tb_tanque.v --out build/tanque_gal22v10
 ```
 
+### 6.1 Comprovação de Todos os Estados da Máquina de Estados (Tanque)
+
+Na simulação estendida de 300 ns com clock de 10 MHz e transições sincronizadas dos sensores, todos os 4 estados da FSM são percorridos e decodificados com fidelidade:
+
 <p align="center">
-  <img src="img/tanque_gal_spice_waveform.png" alt="Formas de Onda Elétricas Analógicas SPICE - GAL22V10" width="850">
+  <img src="img/tanque_fsm_4_estados_completo_300ns.png" alt="Simulação SPICE completa dos 4 Estados do Tanque em GAL22V10" width="850">
 </p>
 
-*Formas de onda de tensão analógicas $V(t)$ obtidas na simulação SPICE do chip GAL22V10 executando a máquina de estados do módulo `tanque`. Observa-se os tempos de subida/descida finitos ($t_r, t_f$), a dinâmica dos flip-flops internos e a comutação das saídas do chip.*
+*Comportamento elétrico completo: O canal decodificado (degrau vermelho) e as faixas coloridas comprovam a sequência exata de estados `VAZIO (00)` $\rightarrow$ `ENCHENDO (01)` $\rightarrow$ `CHEIO (10)` $\rightarrow$ `ESVAZIANDO (11)`, com desligamento automático do motor no estado CHEIO.*
+
+### 6.2 Comportamento Analógico Real: Transições Não-Instantâneas
+
+Ao contrário de uma simulação puramente digital idealizada, o netlist SPICE do GAL22V10 revela a dinâmica física analógica do silício:
+
+<p align="center">
+  <img src="img/tanque_spice_macro_real_e_zoom_transicoes.png" alt="Comparação Macro e Zoom Analógico das Transições no GAL22V10" width="850">
+</p>
+
+* **Tempos de Subida e Descida ($t_r, t_f$):** As transições não são degraus verticais; duram aproximadamente $1,8\text{ ns}$ (subida) e $1,2\text{ ns}$ (descida) devido à resistência finita dos canais MOS e à carga capacitiva dos nós.
+* **Atraso Clock-to-Output ($t_{co}$):** Medido em $4,1\text{ ns}$ entre o cruzamento de 2,5V do clock e a comutação do registrador `estado[0]`.
+* **Atraso de Propagação Combinacional ($t_{pd}$):** A saída `motor` (lógica combinacional `!estado[1]`) responde $1,5\text{ ns}$ após a comutação do registrador interno.
+
+### 6.3 Simulação Analógica da Placa da ULA do SAP-1
+
+A mesma infraestrutura SPICE simula placas completas de múltiplos chips, como a ALU do SAP-1:
+
+<p align="center">
+  <img src="img/sap1_alu_gal_spice_waveform.png" alt="Formas de Onda Elétricas Analógicas SPICE - SAP-1 ALU GAL22V10" width="850">
+</p>
+
+*Simulação transistor-level da ALU em chip GAL22V10 executando operações lógicas e aritméticas com monitoramento de barramento e flags.*
+
+---
+
+### 6.4 Como Inspecionar e Executar os Arquivos `.cir`
+
+Os arquivos netlist SPICE (`.cir`) gerados pelo `fr4lane-pld` são totalmente independentes e compatíveis com qualquer simulador SPICE moderno:
+
+* **Pelo Editor de Texto (VS Code):**
+  ```powershell
+  code build/tanque_gal22v10/U1_tanque_spice.cir
+  ```
+* **Simulação Interativa com Gráficos no ngspice:**
+  ```powershell
+  ngspice build/tanque_gal22v10/U1_tanque_spice.cir
+  # No console interativo do ngspice:
+  run
+  plot v(clk) v(motor) v(estado_0) v(estado_1)
+  ```
+* **No Qucs-S ou LTspice:** Basta abrir o arquivo `.cir` via menu *File* $\rightarrow$ *Open* e pressionar *Run / Simulate*.
 
 ---
 

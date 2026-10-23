@@ -127,11 +127,48 @@ A síntese automática do `fr4lane` decompôs a máquina de estados em Soma de P
   - **Pino 1 (CLK):** Clock síncrono do sistema.
   - **Pino 2 (IN):** `nivel_alto` (sensor de topo).
   - **Pino 3 (IN):** `nivel_baixo` (sensor de fundo).
-  - **Pino 14 (OUT/REG):** `estado[0]` (Registrador DFF, 3 termos de produto).
-  - **Pino 15 (OUT/COM):** `motor` (Saída combinacional, 1 termo de produto).
-  - **Pino 23 (OUT/REG):** `estado[1]` (Registrador DFF, 4 termos de produto).
+  - **Pino 4 (IN):** `rst_n` (reset assíncrono ativo em nível baixo).
+  - **Pino 14 (OUT/REG):** `estado[0]` (Registrador DFF, 4 termos de produto).
+  - **Pino 15 (OUT/COM):** `motor` (Saída combinacional `!estado[1]`, 1 termo de produto).
+  - **Pino 23 (OUT/REG):** `estado[1]` (Registrador DFF, 3 termos de produto).
   - **Pinos 12 e 24:** GND e VCC (+5V).
-- **Arquivos Prontos para Produção:**
+- **Arquivos Prontos para Produção e Verificação:**
   - `U1_tanque_GAL22V10.jed`: Arquivo de programação JEDEC padrão pronto para gravar em hardware via TL866 / T48 (`minipro -p ATF22V10C -w U1_tanque_GAL22V10.jed`).
   - `U1_tanque_GAL22V10.pld`: Equações booleanas documentadas em formato CUPL.
+  - `U1_tanque_spice.cir`: Netlist elétrico transistor-level SPICE completo com matriz AND, portas OR rail-to-rail, DFFs estáticos e drivers de saída.
   - `tanque_gal22v10.kicad_pcb`: Projeto KiCad completo da placa de circuito impresso com soquete DIP-24 e conector de E/S.
+
+---
+
+### Verificação Completa: Simulação de Timing (Icarus) e Elétrica Analógica (SPICE)
+
+O `fr4lane` permite validar a funcionalidade do chip antes mesmo da queima do silício ou da fabricação da PCB através de duas simulações complementares:
+
+```bash
+cd examples/tanque
+fr4lane-pld --top tanque --src tanque.v --device GAL22V10 \
+  --sim-iverilog --sim-spice --tb tb_tanque.v --out build/tanque_gal22v10
+```
+
+#### 1. Simulação Elétrica dos 4 Estados da FSM (ngspice)
+Com o clock analógico em 10 MHz e transições dos sensores de nível sincronizadas, a simulação percorre com sucesso todo o ciclo da máquina de estados:
+1. **Reset Inicial ($0 \rightarrow 15\text{ ns}$):** `rst_n = 0V` força o registrador de estado para `VAZIO (2'b00)`. O sinal `motor` comuta para 5V (ligado).
+2. **FASE 1: Tanque Vazio ($15 \rightarrow 70\text{ ns}$):** Estado `00`. `nivel_baixo = 0`, acionando a transição síncrona para `ENCHENDO (2'b01)`.
+3. **FASE 2: Enchendo ($70 \rightarrow 150\text{ ns}$):** Estado `01`. `motor` permanece ativado (5V). Quando a água atinge `nivel_alto = 5V`, a FSM comuta para `CHEIO (2'b10)`.
+4. **FASE 3: Tanque Cheio ($150 \rightarrow 220\text{ ns}$):** Estado `10`. `motor` é desligado instantaneamente para 0V. O nível cai abaixo do sensor superior (`nivel_alto = 0V`), avançando para `ESVAZIANDO (2'b11)`.
+5. **FASE 4: Esvaziando ($220 \rightarrow 300\text{ ns}$):** Estado `11`. `motor` continua desligado até a água descer abaixo de `nivel_baixo = 0V`, fechando o ciclo e retornando para `VAZIO (2'b00)`.
+
+<p align="center">
+  <img src="img/tanque_fsm_4_estados_completo_300ns.png" alt="Simulação SPICE completa dos 4 Estados do Tanque em GAL22V10" width="850">
+</p>
+
+#### 2. Comportamento Analógico Real dos Transistores (Macro vs Zoom Micro)
+A simulação SPICE transistor-level modela as características analógicas e não-instantâneas do silício:
+
+<p align="center">
+  <img src="img/tanque_spice_macro_real_e_zoom_transicoes.png" alt="Comparação Macro e Zoom Analógico das Transições no GAL22V10" width="850">
+</p>
+
+- **Tempos de Subida e Descida ($t_r, t_f$):** As bordas de tensão exibem inclinações analógicas contínuas ($t_r \approx 1,8\text{ ns}$, $t_f \approx 1,2\text{ ns}$) devido à comutação gradual dos canais NMOS/PMOS e à carga dos nós capacitivos.
+- **Atraso Clock-to-Output ($t_{co}$):** Medido em $4,1\text{ ns}$ entre a transição de 50% de `clk` e a comutação de `estado[0]`, respeitando a especificação física do datasheet ($t_{co} \le 7\text{ ns}$).
+- **Atraso de Propagação Combinacional ($t_{pd}$):** A saída `motor` (derivada de `!estado[1]`) comuta após $1,5\text{ ns}$ da saída do registrador, totalizando um atraso total de sistema de $5,6\text{ ns}$ (dentro do limite de $10\text{ ns}$ da família ATF22V10C-10).

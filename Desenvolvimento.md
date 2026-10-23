@@ -55,6 +55,7 @@ fr4lane/
   drc.py          DRC pelo kicad-cli (fr4lane-drc)
   system.py       verificação e simulação de sistemas multi-placa (fr4lane-system)
   backplane.py    gerador de placas-mãe (backplanes) 4 camadas com roteamento A* (fr4lane-backplane)
+  pld/            compilador GAL/PLD: packer, síntese SOP, JEDEC, timing Verilog e simulação SPICE (fr4lane-pld)
   cache.py        reaproveitamento do placement entre rodadas
   progress.py     linhas de progresso no terminal e no editor
   fpedit.py       editor de floorplan: servidor HTTP local e validação
