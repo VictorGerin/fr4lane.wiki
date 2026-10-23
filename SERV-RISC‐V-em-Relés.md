@@ -100,3 +100,32 @@ Tanto a simulação RTL quanto a simulação em nível de portas lógicas sintet
 ```
 OK: serv_system: 40 + 2 = 42 em 146 ciclos de clock
 ```
+
+---
+
+## 5. Backplane PCB Automatizado (`fr4lane-backplane`)
+
+Para integrar fisicamente as 4 placas filhas em um único chassi / rack Eurocard sem cabos soltos, o `fr4lane` possui um subsistema dedicado à geração de placas-mãe (**Backplane PCBs**):
+
+```sh
+fr4lane-backplane \
+  --top serv_system \
+  --boards serv_ctrl_board serv_pc_board serv_alu_board serv_rf_mem_board \
+  --lib relay \
+  --sources "rtl/*.sv"
+```
+
+### Características Técnicas do Backplane do SERV
+- **4 Slots Mecânicos de Alta Densidade**: Barras de soquetes fêmea de 2,54 mm (`PinSocket_1xN_P2.54mm_Vertical`) alinhadas em colunas paralelas para encaixe vertical das placas filhas.
+- **Distribuição Robusta de Energia**:
+  - Borne parafuso Phoenix MKDS de 5,08 mm para entrada de 5 V DC e terra;
+  - Capacitor bulk eletrolítico de 1000 µF (16 V);
+  - Capacitores cerâmicos de desacoplamento de 100 nF dedicados por slot;
+  - Stackup de 4 camadas: planos maciços internos `In1.Cu` (GND) e `In2.Cu` (VDD) capazes de alimentar a corrente total de chaveamento das bobinas dos relés.
+- **Conectores de E/S Externa (`J_EXT1` a `J_EXT6`)**: 195 sinais externos roteados para barramentos de memória Wishbone, barramento de registradores, clock e reset.
+- **Roteamento 100% Automático**: 266 nets de sinal roteadas pelo algoritmo A* adaptativo (3.633 segmentos de trilha, 863 vias, 0 nets incompletas).
+- **Furos M3**: 4 furos de montagem nos cantos para fixação no chassi.
+
+<p align="center">
+  <img src="img/serv_system_backplane_relay_3d.png" alt="Backplane PCB do SERV em Tecnologia Relay (3D)" width="820">
+</p>
