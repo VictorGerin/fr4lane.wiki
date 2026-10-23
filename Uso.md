@@ -8,7 +8,20 @@ fr4lane --top counter4 --src examples/counter4.v --place-only                 # 
 
 Com `--tb`, o testbench roda contra o netlist de portas e contra o de componentes; uma falha é reconhecida pelas marcas `[ERRO`, `ERROR`, `FAILED` ou `FALHOU` na saída (veja [Simulação](Como-funciona#simulação-em-nível-de-componente)).
 
-`--lib` aceita o nome de uma família incluída (`cmos`, `rtl`, `relay`) ou a pasta de uma família própria (veja [Criar uma família nova](Bibliotecas-de-células#criar-uma-família-nova)). A rodada vai para `build/pcb/<top>_<família>[_2l]/` (veja [Saídas](Saídas-e-KiCad)).
+`--lib` aceita o nome de uma família incluída (`cmos`, `rtl`, `relay`, `dtl`, `cdl`, `ctl`, `tube`) ou a pasta de uma família própria (veja [Criar uma família nova](Bibliotecas-de-células#criar-uma-família-nova)). A rodada vai para `build/pcb/<top>_<família>[_2l]/` (veja [Saídas](Saídas-e-KiCad)).
+
+## Comandos do fr4lane
+
+O pacote instala ferramentas de linha de comando para cobrir todas as etapas do fluxo de hardware:
+
+| Comando | Descrição | Página de Referência |
+| :--- | :--- | :--- |
+| **`fr4lane`** | Compilador principal: síntese, verificação, placement e roteamento da PCB | [Como funciona](Como-funciona) |
+| **`fr4lane-backplane`** | Gerador de placas-mãe (Backplanes) de 4 camadas para sistemas modulares | [Gerador de Backplanes](Gerador-de-Backplanes) |
+| **`fr4lane-system`** | Validador elétrico de fan-out inter-placas e simulação de sistemas integrados | [Verificação de Sistemas](Verificacao-de-Sistemas) |
+| **`fr4lane-cellsim`** | Simulação analógica automatizada SPICE de células e circuitos no ngspice | [Simulação analógica das células](Simulação-analógica-das-células) |
+| **`fr4lane-fpedit`** | Editor gráfico interativo de floorplan no navegador | [Editor visual](Editor-visual) |
+| **`fr4lane-drc`** | Verificador de regras de projeto (DRC) via KiCad CLI | [Saídas e KiCad](Saídas-e-KiCad) |
 
 ## Projeto (`fr4lane.json`)
 

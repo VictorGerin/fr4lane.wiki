@@ -1,25 +1,33 @@
 **[fr4lane](Home)**
 
-**Primeiros passos**
+**Primeiros Passos**
 - [Instalação](Instalação)
 - [Uso](Uso)
 - [Exemplo completo](Exemplo-completo)
 
 **Processadores e Sistemas**
-- [SERV RISC-V em Relés](SERV-RISC‐V-em-Relés)
+- [Processador SERV RISC-V](Processador-SERV-RISC-V)
+  - [SERV em Relés](SERV-em-Reles)
+  - [SERV em CMOS Card Edge](SERV-em-CMOS-Card-Edge)
+  - [SERV em RTL Discreto](SERV-em-RTL-Discreto)
+- [Computador SAP-1](Computador-SAP-1)
+- [Gerador de Backplanes](Gerador-de-Backplanes)
+- [Verificação de Sistemas](Verificacao-de-Sistemas)
 
-**Manual**
-- [Como funciona](Como-funciona)
+**Famílias de Células**
 - [Bibliotecas de células](Bibliotecas-de-células)
 - [Simulação analógica das células](Simulação-analógica-das-células)
-- [Saídas e KiCad](Saídas-e-KiCad)
-- [Módulos e macros](Módulos-e-macros)
+
+**Manual do Usuário**
+- [Como funciona](Como-funciona)
 - [Floorplan](Floorplan)
 - [Editor visual](Editor-visual)
+- [Módulos e macros](Módulos-e-macros)
 - [Placa de 2 camadas](Placa-de-2-camadas)
-- [Escala e limitações](Escala-e-limitações)
+- [Saídas e KiCad](Saídas-e-KiCad)
 
-**Contribuir**
+**Engenharia**
+- [Escala e limitações](Escala-e-limitações)
 - [Desenvolvimento](Desenvolvimento)
 
-[Repositório](https://github.com/VictorGerin/fr4lane)
+[Repositório no GitHub](https://github.com/VictorGerin/fr4lane)

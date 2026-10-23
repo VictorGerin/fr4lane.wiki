@@ -18,7 +18,7 @@ pip install -e ".[fast]"        # editável; [fast] traz o numba, que compila o 
 pip install "fr4lane[fast] @ git+https://github.com/VictorGerin/fr4lane.git"
 ```
 
-Sem o numba, o resultado é o mesmo, só que de 10 a 20 vezes mais devagar. A instalação cria três comandos: `fr4lane` (o fluxo), `fr4lane-fpedit` (o [editor de floorplan](Editor-visual)) e `fr4lane-drc` (o [DRC do KiCad](Saídas-e-KiCad#como-revisar-no-kicad)); `python -m fr4lane` também funciona.
+Sem o numba, o resultado é o mesmo, só que de 10 a 20 vezes mais devagar. A instalação cria os comandos: `fr4lane` (o fluxo principal), `fr4lane-backplane` (o [gerador de backplanes](Gerador-de-Backplanes)), `fr4lane-system` (a [verificação de sistemas](Verificacao-de-Sistemas)), `fr4lane-cellsim` (a [simulação analógica SPICE](Simulação-analógica-das-células)), `fr4lane-fpedit` (o [editor de floorplan](Editor-visual)) e `fr4lane-drc` (o [DRC do KiCad](Saídas-e-KiCad#como-revisar-no-kicad)); `python -m fr4lane` também funciona.
 
 A suíte de testes passa inteira no Windows (Yosys 0.66, Icarus 13, KiCad 10) e no Linux (Debian 13: Yosys 0.52, Icarus 12, KiCad 9), incluindo os testes da página do editor no Chrome/Chromium e o DRC do KiCad.
 

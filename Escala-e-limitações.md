@@ -15,7 +15,7 @@ Módulos de um processador RISC-V de 32 bits com pipeline de 5 estágios:
 | ex_stage | 11 984 |
 | register_file | 51 372 |
 
-O somador de 4 bits sai em poucos segundos; a ALU em RTL, com macros, em cerca de 17 min (veja o exemplo no início). Todos saem 100 % roteados. O processador completo passaria de 80 mil transistores, e o banco de registradores sozinho responde por 60 % disso. O caminho viável é fazer uma placa por estágio, ligadas por conectores, e trocar o banco de registradores por SRAM.
+O somador de 4 bits sai em poucos segundos; a ALU em RTL, com macros, em cerca de 17 min (veja o exemplo no início). Todos saem 100% roteados. O processador completo passaria de 80 mil transistores, e o banco de registradores sozinho responde por 60% disso. O caminho viável é fazer uma placa por estágio, ligadas por conectores, e trocar o banco de registradores por SRAM — arquitetura demonstrada com sucesso no [Processador SERV RISC-V](Processador-SERV-RISC-V).
 
 ## Limitações conhecidas
 
@@ -25,4 +25,4 @@ O somador de 4 bits sai em poucos segundos; a ALU em RTL, com macros, em cerca d
 - **Macros:** só em placas de 4 camadas, e os pinos são escolhidos olhando só para dentro do macro.
 - **Tamanho:** placas com dezenas de milhares de componentes levam horas para rotear; o `--max-parts` (padrão 20 000) para o fluxo antes do placement acima disso.
 - **Editor:** o menu do fpedit lista só as famílias incluídas no fr4lane; uma família própria roda pela linha de comando.
-- **Conectores:** só barras de uma fileira (1xN, até 40 pinos), de 2,54 mm.
+- **Conectores e Backplanes:** suporta barras de pinos (`pin_header`), soquetes (`pin_socket`), bornes de parafuso (`screw_terminal`), IDC com trava (`idc_box_header`) e dedos de ouro (`card_edge`, até 120 pinos). Para sistemas modulares multi-placa, utilize o [Gerador de Backplanes](Gerador-de-Backplanes).

@@ -53,13 +53,15 @@ fr4lane/
   layout.py       modelo da placa: footprints, pads, trilhas, vias, regras
   kicad.py        escreve .kicad_pcb, .kicad_pro e a lista de materiais
   drc.py          DRC pelo kicad-cli (fr4lane-drc)
+  system.py       verificação e simulação de sistemas multi-placa (fr4lane-system)
+  backplane.py    gerador de placas-mãe (backplanes) 4 camadas com roteamento A* (fr4lane-backplane)
   cache.py        reaproveitamento do placement entre rodadas
   progress.py     linhas de progresso no terminal e no editor
   fpedit.py       editor de floorplan: servidor HTTP local e validação
   fpedit.html     a página do editor (sem dependências externas)
-  lib/            famílias de células: cmos, rtl, relay e footprints.json
-examples/         counter4.v; tanque/ (máquina de estados de bomba d'água); demo/ (vários módulos e floorplan); sap1/ (computador de 6 placas)
-docs/cellsim/     netlists (.cir), dados (.csv), gráficos (.png) e relatórios da simulação analógica (cmos, rtl, relay)
+  lib/            famílias de células: cmos, rtl, relay, dtl, cdl, ctl, tube e footprints.json
+examples/         counter4.v; tanque/ (máquina de estados); demo/ (macros e floorplan); sap1/ (computador 6 placas); serv/ (processador RISC-V RV32I)
+docs/cellsim/     netlists (.cir), dados (.csv), gráficos (.png) e relatórios da simulação analógica (cmos, rtl, relay, dtl, cdl, ctl, tube)
 tests/            suíte pytest (veja Testes)
 ```
 
