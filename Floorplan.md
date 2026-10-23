@@ -45,6 +45,14 @@ Por padrão as entradas ficam numa barra de pinos de 2,54 mm na borda esquerda (
 - **`side`:** `left`, `right`, `top` ou `bottom`. Em cima e embaixo a barra fica deitada (o footprint da biblioteca girado 90°), e a lógica abre uma faixa para ela.
 - **`at`:** posição do pino 1 em mm, medida da borda de cima da placa (conectores das laterais) ou da esquerda (em cima e embaixo). A posição não depende do tamanho da placa, e a distância até a borda é sempre a mesma (margem + 1,27 mm): o mesmo `at` em duas placas dá conectores alinhados. Sem `at`, o conector entra depois dos outros da mesma borda.
 - **`pins`:** a ordem física dos pinos (até 40 por conector): uma porta (`ci`, `a[3]`), um barramento inteiro (`a[*]`, do bit 0 para cima), uma faixa na ordem escrita (`a[7:0]`), `VDD`, `GND` ou `NC` (pino sem ligação, para manter a pinagem de um conector padrão).
+- **`type` (opcional):** o estilo físico do conector (padrão: `pin_header`):
+  - `pin_header`: barra de pinos macho de 2,54 mm;
+  - `card_edge`: dedos de ouro (*Gold Fingers*) chanfrados na borda da placa (estilo cartucho/ISA/PCI);
+  - `pin_socket`: barra de soquetes fêmea de 2,54 mm;
+  - `screw_terminal`: bloco de terminais com borne a parafuso (Phoenix MKDS 5,08 mm);
+  - `idc_box_header`: conector IDC protegido com trava para cabo flat.
+  
+  Ao gerar um **Backplane** com `fr4lane-backplane`, o fluxo consulta o `type` de cada conector da filha e resolve automaticamente o conector fêmea receptor correspondente (ex: filha com `card_edge` ganha slot fêmea Card Edge no backplane; filha com `pin_header` ganha `pin_socket`).
 - **O resto:** as portas que nenhum conector lista vão para os conectores automáticos (`IN` à esquerda, `OUT` à direita), que sempre levam VDD e GND junto.
 
 O fluxo recusa porta inexistente, porta em dois conectores, conectores sobrepostos e conector fora de uma placa de tamanho fixo. Os pinos puxam a lógica ligada a eles no placement, então pôr cada barramento perto de quem o usa também encurta os fios.
@@ -77,3 +85,19 @@ No [`demo_top`](Exemplo-completo) em RTL (com o floorplan do exemplo), as duas f
 **Verificação.** O passo 5/6 confere por conta própria que todo componente de um módulo está na sua fence/region, que nenhum de fora invadiu uma fence e que nada caiu num keepout.
 
 **No KiCad:** os keepouts viram *Rule Areas* (o DRC do KiCad passa a aplicá-los se você editar a placa). As áreas dos módulos são desenhadas em *User.Drawings*: fence com linha cheia, region tracejada, guide pontilhada (ou um círculo, para `near`).
+
+## Furos de Fixação Mecânica (`mounting_holes`)
+
+Para fixar a placa mecanicamente em espaçadores, chassis ou racks com parafusos, você pode declarar furos de fixação com coordenadas exatas em milímetros:
+
+```json
+"mounting_holes": [
+  {"ref": "H1", "at": [5.0, 5.0], "size": "M3"},
+  {"ref": "H2", "at": [95.0, 5.0], "size": "M3"},
+  {"ref": "H3", "at": [5.0, 95.0], "size": "M3"},
+  {"ref": "H4", "at": [95.0, 95.0], "size": "M3"}
+]
+```
+
+- **`at`:** coordenadas `[x, y]` do centro do furo em mm;
+- **`size`:** tamanho métrico do parafuso (`M2.5`, `M3` ou `M4`). O fr4lane calcula o diâmetro da broca (drill) e do anel de isolamento/terra automaticamente.
