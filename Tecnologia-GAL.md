@@ -158,7 +158,40 @@ fr4lane-pld --top sap1_ctrl_board \
 
 ---
 
-## 6. Resumo das Vantagens da Tecnologia GAL no fr4lane
+## 6. Simulação Elétrica e de Temporização (Icarus Verilog + SPICE)
+
+O `fr4lane-pld` oferece suporte duplo a simulações de verificação:
+
+1. **Simulação de Temporização com Datasheet (Icarus Verilog):**
+   - Gera um modelo Verilog formal de cada chip GAL programado contendo atrasos físicos de propagação reais ($t_{pd} = 10\text{ ns}$, $t_{co} = 7\text{ ns}$, $t_{su} = 6\text{ ns}$).
+   - Gera automaticamente o módulo *wrapper* do circuito original conectando todos os chips GALs físicos e seus pinos.
+   - Executa diretamente o seu testbench original com `iverilog` e `vvp`, gerando o arquivo de ondas `sim_gal_timing.vcd`.
+
+2. **Simulação Analógica Transistor-Level no SPICE (ngspice):**
+   - Converte a matriz de fusíveis programada e as OLMCs em um netlist elétrico SPICE completo (`.cir`).
+   - Modela fisicamente:
+     - Buffers de entrada CMOS rápidos gerando as colunas direta e complementar ($A$ e $\bar{A}$).
+     - Matriz AND *wired-AND* com resistores de pull-up (4.7 k$\Omega$), capacitâncias parasitas e transistores NMOS comutadores controlados por cada fusível programado.
+     - Portas OR somadoras com limiar analógico e seguidores de fonte.
+     - Inversores XOR de polaridade e buffers de realimentação (*feedback* interno).
+     - Flip-flops tipo D mestre-escravo analógicos sincronizados com o clock.
+     - Cargas capacitivas externas reais dos pinos e das trilhas da placa (15 pF).
+   - Executa a análise transitória `.tran 0.1n 80n` no `ngspice` e plota automaticamente as formas de onda contínuas $V(t)$ de entrada e saída.
+
+```bash
+# Executa compilação GAL completa com simulação Icarus Verilog e SPICE:
+fr4lane-pld --top tanque --src examples/tanque/tanque.v --sim-iverilog --sim-spice
+```
+
+<p align="center">
+  <img src="img/tanque_gal_spice_waveform.png" alt="Formas de Onda Elétricas Analógicas SPICE - GAL22V10" width="850">
+</p>
+
+*Formas de onda de tensão analógicas $V(t)$ obtidas na simulação SPICE do chip GAL22V10 executando a máquina de estados do módulo `tanque`. Observa-se os tempos de subida/descida finitos ($t_r, t_f$), a dinâmica dos flip-flops internos e a comutação das saídas do chip.*
+
+---
+
+## 7. Resumo das Vantagens da Tecnologia GAL no fr4lane
 
 1. **Densidade e Redução Drástica de Área:** Um computador clássico que necessitava de dezenas de circuitos integrados TTL 74LS cabe em apenas **9 chips GAL22V10** divididos em 2 placas compactas.
 2. **Facilidade de Manutenção e Reprogramação:** Como as GALs (ATF22V10C) são memórias EEPROM com mais de 10.000 ciclos de regravação, correções de bugs em microcódigo ou alterações de arquitetura levam segundos no gravador USB (TL866/T48), sem necessidade de retrabalho na PCB física.
