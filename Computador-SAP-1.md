@@ -39,12 +39,12 @@ As placas utilizam conectores de barra de pinos de 2,54 mm para empilhamento ver
 
 ---
 
-## 3. Como Reproduzir
+## 3. Como Reproduzir em Componentes Discretos (RTL)
 
 Na pasta [`examples/sap1`](https://github.com/VictorGerin/fr4lane/tree/main/examples/sap1):
 
 ```bash
-# Síntese e roteamento das placas individuais
+# Síntese e roteamento das placas individuais em lógica discreta de resistores e transistores (RTL)
 fr4lane --top clock --lib rtl
 fr4lane --top pc    --lib rtl
 fr4lane --top ir    --lib rtl
@@ -52,3 +52,30 @@ fr4lane --top alu   --lib rtl
 fr4lane --top regs  --lib rtl
 fr4lane --top ctrl  --lib rtl
 ```
+
+---
+
+## 4. Implementação em Dispositivos GAL (Generic Array Logic)
+
+O SAP-1 também possui implementação de altíssima densidade mapeada para circuitos integrados reprogramáveis **GAL22V10 / ATF22V10C** através do compilador PLD integrado do fr4lane (`fr4lane-pld`).
+
+Em vez de centenas de transistores discretos ou dezenas de CIs TTL da série 7400, o processador completo é dividido em apenas **duas placas compactas**:
+
+### 4.1 Placa da ALU (`sap1_alu_board`)
+- **Arquitetura:** Registradores A, B, OUT (display), Flags de Carry/Zero e somador/subtrator de 8 bits.
+- **Hardware:** **4x GAL22V10** (ocupação média de **85,0%**, com 3 chips em 100% de aproveitamento de macrocélulas).
+- **Entradas/Saídas:** Barramento de 8 bits (W-bus) e linhas de controle com conectores padrão KiCad.
+
+<p align="center">
+  <img src="img/sap1_alu_board_gal_3d.png" alt="Placa ALU do SAP-1 em 4x GAL22V10" width="820">
+</p>
+
+### 4.2 Placa de Controle e Microcódigo (`sap1_ctrl_board`)
+- **Arquitetura:** Program Counter (PC), Memory Address Register (MAR), Instruction Register (IR), sequenciador de passos e matriz de microcódigo.
+- **Hardware:** **5x GAL22V10** (ocupação média de **84,0%**).
+
+<p align="center">
+  <img src="img/sap1_ctrl_board_gal_3d.png" alt="Placa de Controle do SAP-1 em 5x GAL22V10" width="820">
+</p>
+
+Para mais detalhes sobre o particionamento, equações booleanas geradas e queima dos arquivos JEDEC, consulte a página [Tecnologia GAL](Tecnologia-GAL.md).

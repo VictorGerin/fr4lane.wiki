@@ -73,40 +73,93 @@ Também é compatível com o software oficial **Xgpro**, **Wellon**, **LabTool**
 
 ---
 
-## 5. Exemplo Prático: Máquina de Estados do Tanque
+## 5. Implementação Completa: Processador SAP-1 em Chips GAL
 
-O circuito [`tanque.v`](https://github.com/VictorGerin/fr4lane/tree/main/examples/tanque) implementa a máquina de estados de 4 estados para controle de nível de um reservatório d'água (`VAZIO`, `ENCHENDO`, `CHEIO`, `ESVAZIANDO`).
+Em vez de circuitos combinacionais simples, o `fr4lane` permite mapear computadores completos para arranjos de GALs. O computador **SAP-1** (*Simple As Possible 1* de Ben Eater / Malvino) foi totalmente compilado e particionado nas seguintes placas:
 
-```sh
-fr4lane --top tanque --src examples/tanque/tanque.v --lib gal22v10
+### 5.1 Placa da ALU (`sap1_alu_board`)
+
+Contém a Unidade Lógica e Aritmética somadora/subtratora de 8 bits, o Registrador Acumulador (A), o Registrador de Operando (B), o Registrador de Saída (OUT/Display) e os Flags de Carry e Zero (CF, ZF).
+
+```bash
+fr4lane-pld --top sap1_alu_board \
+  --src rtl/sap1_pkg.sv rtl/sap1_alu_board.sv rtl/sap1_reg.sv rtl/sap1_alu.sv rtl/sap1_bus_driver.sv \
+  --device GAL22V10 --out build/gal_alu
 ```
+
+- **Chips Necessários:** Apenas **4x GAL22V10** (U1 a U4)
+- **Aproveitamento Global:** **85,0%** (34 de 40 macrocélulas utilizadas)
+- **Termos de Produto:** 71 pterms
+- **Eficiência:** `U2`, `U3` e `U4` operam em **100% de ocupação** (10/10 OLMCs cada), aproveitando o feedback interno para reter os registradores de 8 bits sem consumir pinos externos adicionais.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/VictorGerin/fr4lane/main/docs/img/tanque_gal_3d.png" alt="Placa 3D da máquina de estados tanque na tecnologia GAL (1x GAL22V10 em soquete DIP-24 e 1 capacitor 100nF)" width="780">
+  <img src="img/sap1_alu_board_gal_3d.png" alt="Renderização 3D da Placa ALU do SAP-1 em 4x GAL22V10" width="820">
 </p>
 
-### Relatório de Ocupação e Pinagem do Chip (`U1`)
+#### Pinagem e Alocação dos Chips da ALU
 
 ```text
-               +-------\__/-------+
-          [CLK] clk |  1           24 | VCC               
-   [IN]  nivel_alto |  2           23 | estado[1] [OUT]   
-  [IN]  nivel_baixo |  3           22 | NC                
-                 NC |  4           21 | NC                
-                 NC |  5           20 | NC                
-                 NC |  6           19 | NC                
-                 NC |  7           18 | NC                
-                 NC |  8           17 | NC                
-                 NC |  9           16 | NC                
-                 NC | 10           15 | motor [OUT]       
-                 NC | 11           14 | estado[0] [OUT]   
-                GND | 12           13 | NC                
-               +------------------+
+       Chip U1 (ALU & Flags)                   Chip U2 (Regs A & B, Bus LSB)
+        +-------\__/-------+                        +-------\__/-------+
+   [CLK] clk |  1           24 | VCC           [CLK] clk |  1           24 | VCC
+  [IN]  new1 |  2           23 | cf [OUT]        [IN] ai |  2           23 | b[1] [OUT]
+  [IN]  new2 |  3           22 | bus[0] [OUT]    [IN] bi |  3           22 | out[2] [OUT]
+  [IN]  new3 |  4           21 | oi [IN]         [IN] oi |  4           21 | a[2] [OUT]
+  [IN]  new4 |  5           20 | n84 [IN]             NC |  5           20 | bus[1] [OUT]
+  [IN]  new5 |  6           19 | n82 [IN]             NC |  6           19 | bus[3] [OUT]
+  [IN]  new6 |  7           18 | n81 [IN]             NC |  7           18 | bus[2] [OUT]
+  [IN]  new7 |  8           17 | n83 [IN]             NC |  8           17 | out[3] [OUT]
+  [IN]  new8 |  9           16 | n90 [IN]             NC |  9           16 | b[2] [OUT]
+  [IN]  new9 | 10           15 | out[0] [OUT]         NC | 10           15 | a[1] [OUT]
+  [IN] new10 | 11           14 | zf [OUT]             NC | 11           14 | out[1] [OUT]
+         GND | 12           13 | n80 [IN]            GND | 12           13 | NC
+        +------------------+                        +------------------+
 ```
 
-- **Economia de Pinos por Feedback Interno:** Os sinais `estado[0]` e `estado[1]` são consumidos internamente para o cálculo do próximo estado sem necessidade de trilhas na placa.
-- **Equações Lógicas Mapeadas no JEDEC:**
-  - `!estado[0].D = estado[0] & !nivel_alto # !estado[1] & !estado[0] & !nivel_baixo ;`
-  - `!estado[1].D = estado[1] & nivel_baixo # estado[1] & !estado[0] # !estado[0] & nivel_alto ;`
-  - `motor = !estado[1] ;` (combinacional direta).
-- **Comparativo:** Substitui de 70 a 152 componentes discretos por **apenas 1 CI integrado DIP-24 e 1 capacitor de desacoplamento**.
+---
+
+### 5.2 Placa de Controle e Microcódigo (`sap1_ctrl_board`)
+
+Responsável pelo sequenciamento das instruções da CPU. Agrupa o Program Counter (PC de 4 bits com incremento e jump), o Registrador de Instrução (IR), o Memory Address Register (MAR), o contador de passos em anel (*ring counter*) e a matriz combinacional de microcódigo.
+
+```bash
+fr4lane-pld --top sap1_ctrl_board \
+  --src rtl/sap1_pkg.sv rtl/sap1_ctrl_board.sv rtl/sap1_control.sv rtl/sap1_pc.sv rtl/sap1_reg.sv rtl/sap1_bus_driver.sv \
+  --device GAL22V10 --out build/gal_ctrl
+```
+
+- **Chips Necessários:** **5x GAL22V10** (U1 a U5)
+- **Aproveitamento Global:** **84,0%** (42 de 50 macrocélulas utilizadas)
+- **Termos de Produto:** 126 pterms
+- **Eficiência:** `U1`, `U2` e `U3` com **100% de ocupação** (10/10 macrocélulas ativas), absorvendo toda a decodificação de instruções e lógica de salto condicional em tempo real.
+
+<p align="center">
+  <img src="img/sap1_ctrl_board_gal_3d.png" alt="Renderização 3D da Placa de Controle do SAP-1 em 5x GAL22V10" width="820">
+</p>
+
+#### Pinagem do Sequenciador de Controle (`U1`)
+
+```text
+                +-------\__/-------+
+           [CLK] clk |  1           24 | VCC               
+        [IN]  bus[0] |  2           23 | u_ctrl.step[3] [OUT]
+        [IN]  bus[4] |  3           22 | u_ctrl.step[1] [OUT]
+        [IN]  bus[5] |  4           21 | ir[4] [OUT]       
+        [IN]  bus[6] |  5           20 | ir[6] [OUT]       
+         [IN]  ir[7] |  6           19 | ai [OUT]          
+          [IN]  prog |  7           18 | u_ctrl.step[4] [OUT]
+                  NC |  8           17 | ir[5] [OUT]       
+                  NC |  9           16 | u_ctrl.step[2] [OUT]
+                  NC | 10           15 | mar_q[0] [OUT]    
+                  NC | 11           14 | flip_bits [OUT]   
+                 GND | 12           13 | NC                
+                +------------------+
+```
+
+---
+
+## 6. Resumo das Vantagens da Tecnologia GAL no fr4lane
+
+1. **Densidade e Redução Drástica de Área:** Um computador clássico que necessitava de dezenas de circuitos integrados TTL 74LS cabe em apenas **9 chips GAL22V10** divididos em 2 placas compactas.
+2. **Facilidade de Manutenção e Reprogramação:** Como as GALs (ATF22V10C) são memórias EEPROM com mais de 10.000 ciclos de regravação, correções de bugs em microcódigo ou alterações de arquitetura levam segundos no gravador USB (TL866/T48), sem necessidade de retrabalho na PCB física.
+3. **Placas Prontas no KiCad:** O compilador gera automaticamente todo o roteamento, footprint dos chips com alinhamento 3D perfeito, furos de fixação M3 e conectores padronizados.
