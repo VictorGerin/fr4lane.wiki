@@ -14,7 +14,8 @@
 - [Gerador de Backplanes](Gerador-de-Backplanes)
 - [Verificação de Sistemas](Verificacao-de-Sistemas)
 
-**Famílias de Células**
+**Famílias Lógicas e PLD**
+- [Tecnologia GAL (Generic Array Logic)](Tecnologia-GAL)
 - [Bibliotecas de células](Bibliotecas-de-células)
 - [Simulação analógica das células](Simulação-analógica-das-células)
 
