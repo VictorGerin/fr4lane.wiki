@@ -104,3 +104,63 @@ serv_rf_ram_if     | 467   | 714   | 1181   | PASS     | PASS       | [ PASS ]
 TOTAL CPU (10 PCBs) | 4420  | 6757  | 11177  | ALL OK   | ALL OK     | [ PASS ]
 ==============================================================================
 ```
+
+---
+
+## 4. Placa Filha do Sistema: Clock, Reset e Memórias (`serv_clk_mem_board`)
+
+Para permitir que o processador SERV funcione como um computador autônomo, foi criada a placa de suporte de sistema **`serv_clk_mem_board`**, que se conecta diretamente aos barramentos do backplane:
+
+1. **Gerador de Clock e Single-Step:** Divisor de clock por flip-flops DFFR em transistores RTL, permitindo alternar entre modo contínuo automático (`i_auto_mode = 1`) ou modo passo a passo manual (`i_step_btn = 1`) para depuração visual em bancada.
+2. **Gerador de Reset Síncrono:** Power-On-Reset automático e botão de reset manual com sincronização de borda de descida para evitar *glitches*.
+3. **Controlador de Barramento Wishbone e Memórias:**
+   - **ROM de Programa (ibus):** Decodifica endereços em `0x000` e devolve a instrução de 32 bits com sinal `ibus_ack` em 1 ciclo para o soquete DIP-28 da **AT28C256**.
+   - **RAM de Dados (dbus):** Decodifica endereços em `0x100`, suportando leitura e escrita com máscara de byte (`sel[3:0]`) no soquete DIP-28 da **AS6C62256**.
+   - **Banco de Registradores Serial (rf):** SRAM de 512x2 bits para o soquete DIP-28 da **CY7C199** / **6264**.
+   - **Diagnóstico MMIO:** Registrador de saída mapeado em `0x200` conectado a 8 LEDs na placa.
+
+O controlador discreto dessa placa ([`serv_clk_mem_ctrl.sv`](https://github.com/VictorGerin/fr4lane/tree/main/examples/serv/rtl/serv_clk_mem_ctrl.sv)) é composto por **508 transistores NPN BC548B e 777 resistores** (1.285 componentes físicos em RTL).
+
+---
+
+## 5. Simulação Elétrica Analógica Transistor-Level no SPICE (ngspice)
+
+Para comprovar o comportamento dinâmico real da placa em silício discreto, foi gerado o netlist analógico SPICE com o modelo Gummel-Poon do BC548B e executada a análise transitória no `ngspice`:
+
+```bash
+# Executa a síntese discreta RTL e a simulação analógica SPICE:
+python examples/serv/simulate_serv_clk_mem_spice.py
+```
+
+<p align="center">
+  <img src="img/serv_clk_mem_spice_waveform.png" alt="Simulação Elétrica SPICE Transistor-Level da Placa de Clock e Memória do SERV" width="850">
+</p>
+
+### Destaques das Formas de Onda Analógicas:
+* **Comutação Analógica BJT:** As saídas exibem os níveis de saturação reais do transistor bipolar: $V_{OL} \approx 0,18\text{ V}$ e $V_{OH} \approx 4,8\text{ V}$.
+* **Divisão de Clock de 5 MHz:** O sinal oscilador de 10 MHz (`i_raw_clk`) é dividido por 2 com transições contínuas de subida ($t_r \approx 3,5\text{ ns}$) e descida ($t_f \approx 2,1\text{ ns}$), alimentando o backplane com sinal de baixa impedância.
+* **Handshake Wishbone com ACK Real:** A ativação do ciclo de leitura da ROM (`i_ibus_cyc`) comuta a lógica RTL e ativa o sinal `o_ibus_ack` após o tempo de propagação analógico das portas lógicas.
+* **Atividade de Barramento (`o_bus_busy`):** Monitora em tempo real qualquer acesso à ROM ou RAM, acionando o LED de status correspondente.
+
+---
+
+## 6. Integração de Sistema Completa: CPU + Backplane + Placa de Memória
+
+No testbench de integração completa ([`tb_serv_complete_system.sv`](https://github.com/VictorGerin/fr4lane/tree/main/examples/serv/tb/tb_serv_complete_system.sv)), a CPU SERV conectada ao backplane dá boot pela ROM pré-carregada na placa de memória, calcula a operação aritmética `40 + 2 = 42`, salva na RAM e acende os LEDs de diagnóstico:
+
+```bash
+iverilog -g2012 -o build/tb_serv_complete.vvp -I rtl rtl/*.sv tb/tb_serv_complete_system.sv
+vvp build/tb_serv_complete.vvp
+```
+
+```text
+Iniciando simulacao do SERV conectado ao Backplane e Placa de Clock/Memorias...
+==================================================================
+[✓] SUCESSO ABSOLUTO!
+    - O processador SERV deu boot pela ROM na Placa de Memoria;
+    - Executou a adicao RV32I: 40 + 2 = 42;
+    - Armazenou o resultado na RAM (0x100);
+    - Acendeu os LEDs de diagnostico (MMIO 0x200) com valor: 42 (0x2a);
+    - Tempo de execucao: 220 ciclos de clock do SERV.
+==================================================================
+```
